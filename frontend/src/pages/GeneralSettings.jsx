@@ -122,19 +122,79 @@ const GeneralSettings = () => {
           <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
             <h2 className="text-2xl font-semibold">Commands Configuration</h2>
             
-            {Object.entries(config.Commands || {}).map(([key, value]) => (
-              <div key={key} className="space-y-2">
-                <Label htmlFor={`cmd-${key}`}>{key}</Label>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="cmd-stats">Check Stats</Label>
                 <Input
-                  id={`cmd-${key}`}
-                  data-testid={`command-${key}-input`}
-                  value={value}
-                  onChange={(e) => updateConfig(`Commands.${key}`, e.target.value)}
-                  placeholder={`/${key.toLowerCase()}`}
+                  id="cmd-stats"
+                  data-testid="command-stats-input"
+                  value={config.Commands?.CheckStats || '/stats'}
+                  onChange={(e) => updateConfig('Commands.CheckStats', e.target.value)}
+                  placeholder="/stats"
                   className="font-mono"
                 />
               </div>
-            ))}
+
+              <div className="space-y-2">
+                <Label htmlFor="cmd-rewards">Claim Reward</Label>
+                <Input
+                  id="cmd-rewards"
+                  data-testid="command-rewards-input"
+                  value={config.Commands?.ClaimReward || '/rewards'}
+                  onChange={(e) => updateConfig('Commands.ClaimReward', e.target.value)}
+                  placeholder="/rewards"
+                  className="font-mono"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="cmd-quests">Check Quests</Label>
+                <Input
+                  id="cmd-quests"
+                  data-testid="command-quests-input"
+                  value={config.Commands?.CheckQuests || '/quests'}
+                  onChange={(e) => updateConfig('Commands.CheckQuests', e.target.value)}
+                  placeholder="/quests"
+                  className="font-mono"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="cmd-quest-details">Quest Details</Label>
+                <Input
+                  id="cmd-quest-details"
+                  data-testid="command-quest-details-input"
+                  value={config.Commands?.QuestDetails || '/quest'}
+                  onChange={(e) => updateConfig('Commands.QuestDetails', e.target.value)}
+                  placeholder="/quest"
+                  className="font-mono"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="cmd-completed">Check Completed Quests</Label>
+                <Input
+                  id="cmd-completed"
+                  data-testid="command-completed-input"
+                  value={config.Commands?.CheckCompletedQuests || '/completed'}
+                  onChange={(e) => updateConfig('Commands.CheckCompletedQuests', e.target.value)}
+                  placeholder="/completed"
+                  className="font-mono"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="cmd-discord">Link Discord</Label>
+                <Input
+                  id="cmd-discord"
+                  data-testid="command-discord-input"
+                  value={config.Commands?.LinkDiscord || '/linkdiscord'}
+                  onChange={(e) => updateConfig('Commands.LinkDiscord', e.target.value)}
+                  placeholder="/linkdiscord"
+                  className="font-mono"
+                />
+              </div>
+            </div>
           </div>
         </TabsContent>
 

@@ -133,7 +133,7 @@ const Tracking = () => {
     saveConfig();
   };
 
-  const addItemToList = (listKey) => {
+  const addItemToList = async (listKey) => {
     const item = prompt('Enter blueprint path or entity ID:');
     if (!item) return;
 
@@ -144,16 +144,16 @@ const Tracking = () => {
       return newConfig;
     });
     toast.success('Item added');
-    saveConfig();
+    await saveConfig();
   };
 
-  const deleteItemFromList = (listKey, index) => {
+  const deleteItemFromList = async (listKey, index) => {
     setConfig(prev => {
       const newConfig = { ...prev };
       newConfig[listKey].splice(index, 1);
       return newConfig;
     });
-    saveConfig();
+    await saveConfig();
   };
 
   const renderCustomTracking = () => {

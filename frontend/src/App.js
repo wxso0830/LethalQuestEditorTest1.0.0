@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import { 
   Home, Settings, Gift, Target, Activity, MessageSquare, 
-  Database, Upload, Moon, Sun, Menu, X, Save 
+  Database, Upload, Moon, Sun, Menu, X, Save, Check 
 } from 'lucide-react';
 import { Toaster, toast } from './components/ui/sonner';
 import { Switch } from './components/ui/switch';
@@ -26,6 +26,8 @@ const App = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [autoSave, setAutoSave] = useState(false);
   const [config, setConfig] = useState({});
+  const [lastSaved, setLastSaved] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -42,7 +44,7 @@ const App = () => {
     if (autoSave) {
       const interval = setInterval(() => {
         saveConfig();
-      }, 10000); // 10 seconds
+      }, 10000);
       return () => clearInterval(interval);
     }
   }, [autoSave, config]);
@@ -58,10 +60,14 @@ const App = () => {
 
   const saveConfig = async () => {
     try {
+      setSaving(true);
       await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/config`, config);
+      setLastSaved(new Date());
       toast.success('Configuration saved');
     } catch (error) {
       toast.error('Failed to save configuration');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -131,7 +137,7 @@ const App = () => {
         </aside>
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden relative">
           {/* Header */}
           <header className="h-16 border-b border-border bg-surface flex items-center justify-between px-6">
             <button
@@ -150,7 +156,7 @@ const App = () => {
                   onCheckedChange={toggleAutoSave}
                 />
                 <Label htmlFor="auto-save" className="text-sm cursor-pointer">
-                  Auto Save {autoSave && '(10s)'}
+                  Auto Save
                 </Label>
               </div>
 
@@ -158,6 +164,7 @@ const App = () => {
                 onClick={saveConfig}
                 variant="default"
                 size="sm"
+                disabled={saving}
                 data-testid="global-save-btn"
               >
                 <Save className="w-4 h-4 mr-2" />
@@ -187,6 +194,27 @@ const App = () => {
               <Route path="/import-export" element={<ImportExport />} />
             </Routes>
           </main>
+
+          {/* Auto Save Indicator - Fixed Bottom Right */}
+          {(autoSave || lastSaved) && (
+            <div className="fixed bottom-4 right-4 z-50">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface border border-border shadow-lg">
+                {saving ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    <span className="text-xs text-muted-foreground">Saving...</span>
+                  </>
+                ) : lastSaved ? (
+                  <>
+                    <Check className="w-4 h-4 text-status-success" />
+                    <span className="text-xs text-muted-foreground">
+                      Saved {lastSaved.toLocaleTimeString()}
+                    </span>
+                  </>
+                ) : null}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </Router>
