@@ -195,23 +195,23 @@ const App = () => {
             </Routes>
           </main>
 
-          {/* Auto Save Indicator - Fixed Bottom Right */}
-          {(autoSave || lastSaved) && (
+          {/* Auto Save Indicator - Fixed Bottom Right (Small Badge) */}
+          {autoSave && (
             <div className="fixed bottom-4 right-4 z-50">
-              <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface border border-border shadow-lg">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface border border-border shadow-lg text-xs">
                 {saving ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    <span className="text-xs text-muted-foreground">Saving...</span>
+                    <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    <span className="text-muted-foreground">Saving...</span>
                   </>
                 ) : lastSaved ? (
                   <>
-                    <Check className="w-4 h-4 text-status-success" />
-                    <span className="text-xs text-muted-foreground">
-                      Saved {lastSaved.toLocaleTimeString()}
-                    </span>
+                    <Check className="w-3 h-3 text-status-success" />
+                    <span className="text-muted-foreground">Saved {lastSaved.toLocaleTimeString()}</span>
                   </>
-                ) : null}
+                ) : (
+                  <span className="text-muted-foreground">Auto-save active</span>
+                )}
               </div>
             </div>
           )}

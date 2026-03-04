@@ -52,6 +52,28 @@ const GeneralSettings = () => {
     });
   };
 
+  const addForcedKillRangeDino = () => {
+    const dino = prompt('Enter dino blueprint path or entity ID:');
+    if (!dino) return;
+
+    setConfig(prev => {
+      const newConfig = { ...prev };
+      if (!newConfig.General) newConfig.General = {};
+      if (!newConfig.General.ForcedKillRangeDinos) newConfig.General.ForcedKillRangeDinos = [];
+      newConfig.General.ForcedKillRangeDinos.push(dino);
+      return newConfig;
+    });
+    toast.success('Dino added');
+  };
+
+  const deleteForcedKillRangeDino = (index) => {
+    setConfig(prev => {
+      const newConfig = { ...prev };
+      newConfig.General.ForcedKillRangeDinos.splice(index, 1);
+      return newConfig;
+    });
+  };
+
   if (loading) {
     return <div className="p-6">Loading...</div>;
   }
@@ -199,7 +221,7 @@ const GeneralSettings = () => {
         </TabsContent>
 
         <TabsContent value="general" className="space-y-6 mt-6">
-          <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
+          <div className="rounded-xl border border-border bg-surface p-6 space-y-6">
             <h2 className="text-2xl font-semibold">General Settings</h2>
             
             <div className="flex items-center justify-between">
@@ -208,6 +230,35 @@ const GeneralSettings = () => {
                 id="auto-claim"
                 checked={config.General?.AutoClaimRewards || false}
                 onCheckedChange={(checked) => updateConfig('General.AutoClaimRewards', checked)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="cryo-expiration">Cryo Pod Expiration Time</Label>
+              <Input
+                id="cryo-expiration"
+                type="number"
+                value={config.General?.CryoPodExpirationTime || 1}
+                onChange={(e) => updateConfig('General.CryoPodExpirationTime', parseInt(e.target.value))}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="cryo-bp">Cryo BP</Label>
+              <Input
+                id="cryo-bp"
+                value={config.General?.CryoBP || "Blueprint'/Game/Extinction/CoreBlueprints/Weapons/PrimalItem_WeaponEmptyCryopod.PrimalItem_WeaponEmptyCryopod'"}
+                onChange={(e) => updateConfig('General.CryoBP', e.target.value)}
+                className="font-mono text-xs"
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label htmlFor="auto-wipe">Daily Weekly Auto Wipe</Label>
+              <Switch
+                id="auto-wipe"
+                checked={config.General?.DailyWeeklyAutoWipe || false}
+                onCheckedChange={(checked) => updateConfig('General.DailyWeeklyAutoWipe', checked)}
               />
             </div>
 
@@ -220,14 +271,120 @@ const GeneralSettings = () => {
               />
             </div>
 
+            <div className="flex items-center justify-between">
+              <Label htmlFor="simple-spawner">Simple Spawner Resources</Label>
+              <Switch
+                id="simple-spawner"
+                checked={config.General?.SimpleSpawnerResources || false}
+                onCheckedChange={(checked) => updateConfig('General.SimpleSpawnerResources', checked)}
+              />
+            </div>
+
             <div className="space-y-2">
-              <Label htmlFor="event-range">Event Tracking Range</Label>
+              <Label htmlFor="primary-map">Primary Map Name</Label>
               <Input
-                id="event-range"
+                id="primary-map"
+                value={config.General?.PrimaryMapName || ''}
+                onChange={(e) => updateConfig('General.PrimaryMapName', e.target.value)}
+                placeholder="TheIsland"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="osd-range">OSD Event Completion Range</Label>
+              <Input
+                id="osd-range"
+                type="number"
+                value={config.General?.OSDEventCompletionRange || 60}
+                onChange={(e) => updateConfig('General.OSDEventCompletionRange', parseInt(e.target.value))}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="element-range">Element Vein Event Completion Range</Label>
+              <Input
+                id="element-range"
+                type="number"
+                value={config.General?.ElementVeinEventCompletionRange || 60}
+                onChange={(e) => updateConfig('General.ElementVeinEventCompletionRange', parseInt(e.target.value))}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="taming-range">Taming Event Range</Label>
+              <Input
+                id="taming-range"
+                type="number"
+                value={config.General?.TamingEventRange || 60}
+                onChange={(e) => updateConfig('General.TamingEventRange', parseInt(e.target.value))}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label htmlFor="headshot">Enable Headshot Detection</Label>
+              <Switch
+                id="headshot"
+                checked={config.General?.EnableHeadshotDetection || false}
+                onCheckedChange={(checked) => updateConfig('General.EnableHeadshotDetection', checked)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="event-tracking-range">Event Tracking Range</Label>
+              <Input
+                id="event-tracking-range"
                 type="number"
                 value={config.General?.EventTrackingRange || 33}
                 onChange={(e) => updateConfig('General.EventTrackingRange', parseInt(e.target.value))}
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="dino-kill-range">Dino Kill Range</Label>
+              <Input
+                id="dino-kill-range"
+                type="number"
+                value={config.General?.DinoKillRange || 15}
+                onChange={(e) => updateConfig('General.DinoKillRange', parseInt(e.target.value))}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label htmlFor="force-kill-range">Force Kill Range For All</Label>
+              <Switch
+                id="force-kill-range"
+                checked={config.General?.ForceKillRangeForAll || false}
+                onCheckedChange={(checked) => updateConfig('General.ForceKillRangeForAll', checked)}
+              />
+            </div>
+
+            <div className="border-t border-border pt-6 mt-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold">Forced Kill Range Dinos</h3>
+                <Button onClick={addForcedKillRangeDino} size="sm">
+                  + Add
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                {(config.General?.ForcedKillRangeDinos || []).map((dino, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                    <span className="font-mono text-sm">{dino}</span>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => deleteForcedKillRangeDino(index)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                ))}
+                {(config.General?.ForcedKillRangeDinos || []).length === 0 && (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    No dinos added. Click &quot;+ Add&quot; to add one.
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </TabsContent>
