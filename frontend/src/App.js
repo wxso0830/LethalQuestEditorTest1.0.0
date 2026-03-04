@@ -2,13 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import { 
   Home, Settings, Gift, Target, Activity, MessageSquare, 
-  Database, Upload, Moon, Sun, Menu, X, Save, Check 
+  Database, Upload, Moon, Sun, Menu, X, Save, Check, FolderOpen, FileText 
 } from 'lucide-react';
 import { Toaster, toast } from './components/ui/sonner';
 import { Switch } from './components/ui/switch';
 import { Label } from './components/ui/label';
 import { Button } from './components/ui/button';
-import axios from 'axios';
 import './App.css';
 
 // Pages
@@ -21,6 +20,9 @@ import Messages from './pages/Messages';
 import SettingsPage from './pages/SettingsPage';
 import ImportExport from './pages/ImportExport';
 
+// Check if running in Electron
+const isElectron = window.electronAPI !== undefined;
+
 const App = () => {
   const [theme, setTheme] = useState('dark');
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -28,6 +30,7 @@ const App = () => {
   const [config, setConfig] = useState({});
   const [lastSaved, setLastSaved] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [currentFilePath, setCurrentFilePath] = useState(null);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -36,12 +39,10 @@ const App = () => {
     
     const savedAutoSave = localStorage.getItem('autoSave') === 'true';
     setAutoSave(savedAutoSave);
-    
-    fetchConfig();
   }, []);
 
   useEffect(() => {
-    if (autoSave) {
+    if (autoSave && isElectron) {
       const interval = setInterval(() => {
         saveConfig();
       }, 10000);
@@ -49,25 +50,80 @@ const App = () => {
     }
   }, [autoSave, config]);
 
-  const fetchConfig = async () => {
+  const openConfigFile = async () => {
+    if (!isElectron) {
+      toast.error('File operations only available in desktop app');
+      return;
+    }
+
     try {
-      const response = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/config`);
-      setConfig(response.data.data || {});
+      const result = await window.electronAPI.openConfig();
+      if (result.success) {
+        setConfig(result.data);
+        setCurrentFilePath(result.path);
+        toast.success(`Opened: ${result.path}`);
+      } else {
+        toast.error(result.error);
+      }
     } catch (error) {
-      console.error('Error fetching config:', error);
+      toast.error('Failed to open file');
     }
   };
 
   const saveConfig = async () => {
+    if (!isElectron) {
+      toast.error('Save only available in desktop app');
+      return;
+    }
+
     try {
       setSaving(true);
-      await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/config`, config);
-      setLastSaved(new Date());
-      toast.success('Configuration saved');
+      const result = await window.electronAPI.saveConfig(config);
+      if (result.success) {
+        setLastSaved(new Date());
+        setCurrentFilePath(result.path);
+        toast.success('Configuration saved');
+      } else {
+        toast.error(result.error);
+      }
     } catch (error) {
       toast.error('Failed to save configuration');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const saveConfigAs = async () => {
+    if (!isElectron) {
+      toast.error('Save only available in desktop app');
+      return;
+    }
+
+    try {
+      setSaving(true);
+      const result = await window.electronAPI.saveConfigAs(config);
+      if (result.success) {
+        setLastSaved(new Date());
+        setCurrentFilePath(result.path);
+        toast.success('Configuration saved');
+      } else {
+        toast.error(result.error);
+      }
+    } catch (error) {
+      toast.error('Failed to save configuration');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const newConfig = async () => {
+    if (!isElectron) return;
+    
+    const result = await window.electronAPI.newConfig();
+    if (result.success) {
+      setConfig({});
+      setCurrentFilePath(null);
+      toast.success('New configuration created');
     }
   };
 
@@ -119,7 +175,7 @@ const App = () => {
                 <NavLink
                   key={item.path}
                   to={item.path}
-                  data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
+                  data-testid={`nav-${item.name.toLowerCase().replace(/\\s+/g, '-')}`}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       isActive
@@ -140,36 +196,64 @@ const App = () => {
         <div className="flex-1 flex flex-col overflow-hidden relative">
           {/* Header */}
           <header className="h-16 border-b border-border bg-surface flex items-center justify-between px-6">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              data-testid="sidebar-toggle"
-              className="p-2 hover:bg-accent rounded-md transition-colors"
-            >
-              {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                data-testid="sidebar-toggle"
+                className="p-2 hover:bg-accent rounded-md transition-colors"
+              >
+                {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+
+              {isElectron && (
+                <div className="flex items-center gap-2 border-l border-border pl-4">
+                  <Button onClick={newConfig} variant="ghost" size="sm">
+                    <FileText className="w-4 h-4 mr-2" />
+                    New
+                  </Button>
+                  <Button onClick={openConfigFile} variant="ghost" size="sm">
+                    <FolderOpen className="w-4 h-4 mr-2" />
+                    Open
+                  </Button>
+                  <Button onClick={saveConfigAs} variant="ghost" size="sm">
+                    Save As
+                  </Button>
+                </div>
+              )}
+
+              {currentFilePath && (
+                <span className="text-xs text-muted-foreground truncate max-w-md">
+                  {currentFilePath}
+                </span>
+              )}
+            </div>
 
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="auto-save"
-                  checked={autoSave}
-                  onCheckedChange={toggleAutoSave}
-                />
-                <Label htmlFor="auto-save" className="text-sm cursor-pointer">
-                  Auto Save
-                </Label>
-              </div>
+              {isElectron && (
+                <>
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      id="auto-save"
+                      checked={autoSave}
+                      onCheckedChange={toggleAutoSave}
+                    />
+                    <Label htmlFor="auto-save" className="text-sm cursor-pointer">
+                      Auto Save
+                    </Label>
+                  </div>
 
-              <Button
-                onClick={saveConfig}
-                variant="default"
-                size="sm"
-                disabled={saving}
-                data-testid="global-save-btn"
-              >
-                <Save className="w-4 h-4 mr-2" />
-                Save
-              </Button>
+                  <Button
+                    onClick={saveConfig}
+                    variant="default"
+                    size="sm"
+                    disabled={saving || !currentFilePath}
+                    data-testid="global-save-btn"
+                  >
+                    <Save className="w-4 h-4 mr-2" />
+                    Save
+                  </Button>
+                </>
+              )}
 
               <button
                 onClick={toggleTheme}
@@ -184,19 +268,19 @@ const App = () => {
           {/* Page Content */}
           <main className="flex-1 overflow-y-auto">
             <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/general" element={<GeneralSettings />} />
-              <Route path="/rewards" element={<Rewards />} />
-              <Route path="/quests" element={<Quests />} />
-              <Route path="/tracking" element={<Tracking />} />
-              <Route path="/messages" element={<Messages />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/import-export" element={<ImportExport />} />
+              <Route path="/" element={<Dashboard config={config} />} />
+              <Route path="/general" element={<GeneralSettings config={config} setConfig={setConfig} />} />
+              <Route path="/rewards" element={<Rewards config={config} setConfig={setConfig} />} />
+              <Route path="/quests" element={<Quests config={config} setConfig={setConfig} />} />
+              <Route path="/tracking" element={<Tracking config={config} setConfig={setConfig} />} />
+              <Route path="/messages" element={<Messages config={config} setConfig={setConfig} />} />
+              <Route path="/settings" element={<SettingsPage config={config} setConfig={setConfig} />} />
+              <Route path="/import-export" element={<ImportExport config={config} setConfig={setConfig} />} />
             </Routes>
           </main>
 
           {/* Auto Save Indicator - Fixed Bottom Right (Small Badge) */}
-          {autoSave && (
+          {autoSave && isElectron && (
             <div className="fixed bottom-4 right-4 z-50">
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface border border-border shadow-lg text-xs">
                 {saving ? (
@@ -212,6 +296,29 @@ const App = () => {
                 ) : (
                   <span className="text-muted-foreground">Auto-save active</span>
                 )}
+              </div>
+            </div>
+          )}
+
+          {/* No File Open Warning */}
+          {isElectron && !currentFilePath && (
+            <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 flex items-center justify-center">
+              <div className="max-w-md p-8 rounded-xl border border-border bg-surface shadow-2xl text-center space-y-4">
+                <FolderOpen className="w-16 h-16 text-primary mx-auto" />
+                <h2 className="text-2xl font-bold">Welcome to Lethal Quests Editor</h2>
+                <p className="text-muted-foreground">
+                  Open an existing config.json file or create a new one to get started.
+                </p>
+                <div className="flex gap-3 justify-center pt-4">
+                  <Button onClick={newConfig} size="lg">
+                    <FileText className="w-5 h-5 mr-2" />
+                    New Config
+                  </Button>
+                  <Button onClick={openConfigFile} variant="outline" size="lg">
+                    <FolderOpen className="w-5 h-5 mr-2" />
+                    Open Config
+                  </Button>
+                </div>
               </div>
             </div>
           )}

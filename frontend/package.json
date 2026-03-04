@@ -1,6 +1,10 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
+  "name": "ark-plugin-editor",
+  "version": "1.0.0",
+  "description": "Legendary Gaming - Lethal Quests Editor",
+  "author": "Legendary Gaming",
+  "main": "electron/main.js",
+  "homepage": "./",
   "private": true,
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",
@@ -60,7 +64,32 @@
   "scripts": {
     "start": "craco start",
     "build": "craco build",
-    "test": "craco test"
+    "test": "craco test",
+    "electron": "electron .",
+    "electron-dev": "concurrently \"cross-env BROWSER=none yarn start\" \"wait-on http://localhost:3000 && electron .\"",
+    "electron-build": "yarn build && electron-builder",
+    "dist": "yarn build && electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.legendarygaming.lethalquests",
+    "productName": "Lethal Quests Editor",
+    "files": [
+      "build/**/*",
+      "electron/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "public"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "public/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   },
   "browserslist": {
     "production": [

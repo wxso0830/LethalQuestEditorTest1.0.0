@@ -1,0 +1,2 @@
+# Icon placeholder - 256x256 PNG icon should be placed here
+# For now, using a simple colored square
