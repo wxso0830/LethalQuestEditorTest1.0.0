@@ -10,6 +10,7 @@ import aiohttp
 from bs4 import BeautifulSoup
 import asyncio
 import json
+from ark_data import ARK_CREATURES
 
 db_client = None
 db = None
@@ -55,10 +56,10 @@ class SearchQuery(BaseModel):
 
 # Wiki Scraper Functions
 async def fetch_ark_wiki_creatures():
-    """Fetch creatures from multiple sources"""
-    creatures = []
+    """Fetch creatures from comprehensive database + wiki"""
+    creatures = list(ARK_CREATURES)  # Load from ark_data.py
     
-    # Source 1: ark.wiki.gg
+    # Try to fetch additional from wiki
     try:
         url = "https://ark.wiki.gg/wiki/Creature_IDs"
         async with aiohttp.ClientSession() as session:
@@ -78,38 +79,18 @@ async def fetch_ark_wiki_creatures():
                                 blueprint_path = cols[2].get_text(strip=True) if len(cols) > 2 else ""
                                 
                                 if blueprint_path and 'Blueprint' in blueprint_path:
-                                    creatures.append({
-                                        'name': name,
-                                        'entity_id': entity_id,
-                                        'blueprint_path': blueprint_path,
-                                        'type': 'dino',
-                                        'category': 'creature',
-                                        'source': 'ark.wiki.gg'
-                                    })
+                                    # Check if not already in list
+                                    if not any(c['blueprint_path'] == blueprint_path for c in creatures):
+                                        creatures.append({
+                                            'name': name,
+                                            'entity_id': entity_id,
+                                            'blueprint_path': blueprint_path,
+                                            'type': 'dino',
+                                            'category': 'wiki_scraped',
+                                            'source': 'ark.wiki.gg'
+                                        })
     except Exception as e:
         print(f"Error fetching from ark.wiki.gg: {e}")
-    
-    # Source 2: Fallback - Add common creatures
-    common_creatures = [
-        {'name': 'Rex', 'entity_id': 'Rex_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Rex/Rex_Character_BP.Rex_Character_BP'", 'category': 'carnivore'},
-        {'name': 'Spino', 'entity_id': 'Spino_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Spino/Spino_Character_BP.Spino_Character_BP'", 'category': 'carnivore'},
-        {'name': 'Giganotosaurus', 'entity_id': 'Gigant_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Giganotosaurus/Gigant_Character_BP.Gigant_Character_BP'", 'category': 'carnivore'},
-        {'name': 'Archaeopteryx', 'entity_id': 'Archa_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Archaeopteryx/Archa_Character_BP.Archa_Character_BP'", 'category': 'flying'},
-        {'name': 'Spider (Broodmother)', 'entity_id': 'SpiderL_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Spider-Large/SpiderL_Character_BP.SpiderL_Character_BP'", 'category': 'boss'},
-        {'name': 'Phoenix', 'entity_id': 'Phoenix_Character_BP_C', 'blueprint_path': "Blueprint'/Game/ScorchedEarth/Dinos/Phoenix/Phoenix_Character_BP.Phoenix_Character_BP'", 'category': 'flying'},
-        {'name': 'Argentavis', 'entity_id': 'Argent_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Argentavis/Argent_Character_BP.Argent_Character_BP'", 'category': 'flying'},
-        {'name': 'Pteranodon', 'entity_id': 'Ptero_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Ptero/Ptero_Character_BP.Ptero_Character_BP'", 'category': 'flying'},
-        {'name': 'Ankylosaurus', 'entity_id': 'Ankylo_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Ankylo/Ankylo_Character_BP.Ankylo_Character_BP'", 'category': 'herbivore'},
-        {'name': 'Doedicurus', 'entity_id': 'Doed_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Doedicurus/Doed_Character_BP.Doed_Character_BP'", 'category': 'herbivore'},
-        {'name': 'Raptor', 'entity_id': 'Raptor_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Raptor/Raptor_Character_BP.Raptor_Character_BP'", 'category': 'carnivore'},
-        {'name': 'Trike', 'entity_id': 'Trike_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Trike/Trike_Character_BP.Trike_Character_BP'", 'category': 'herbivore'},
-    ]
-    
-    for creature in common_creatures:
-        creature['type'] = 'dino'
-        creature['source'] = 'builtin'
-        if not any(c['blueprint_path'] == creature['blueprint_path'] for c in creatures):
-            creatures.append(creature)
     
     return creatures
 

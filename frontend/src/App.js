@@ -55,13 +55,9 @@ const App = () => {
           <div className="flex flex-col h-full">
             {/* Logo */}
             <div className="p-6 border-b border-border">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg">
-                  LG
-                </div>
-                <div>
-                  <h1 className="text-lg font-bold text-primary">Legendary Gaming</h1>
-                  <p className="text-xs text-muted-foreground">Lethal Quests</p>
+              <div className="flex items-center justify-center">
+                <div className="text-6xl font-bold text-primary" style={{ fontFamily: 'Arial, sans-serif' }}>
+                  𝙻𝙶 ✦
                 </div>
               </div>
             </div>
