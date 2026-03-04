@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, Edit2 } from 'lucide-react';
+import { Plus, Trash2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import BlueprintSelector from '../components/BlueprintSelector';
 
 const Tracking = () => {
   const [config, setConfig] = useState({});
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('DinoKills');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newEntry, setNewEntry] = useState({ name: '', blueprints: [''] });
 
   const trackingCategories = [
     { id: 'DinoKills', name: 'Dino Kills', type: 'dino' },
@@ -47,17 +51,50 @@ const Tracking = () => {
     }
   };
 
-  const addEntry = (categoryId) => {
-    const entryName = prompt('Entry name:');
-    if (!entryName) return;
+  const openAddEntryModal = (categoryId) => {
+    setActiveCategory(categoryId);
+    setNewEntry({ name: '', blueprints: [''] });
+    setShowAddModal(true);
+  };
+
+  const addBlueprintToNewEntry = () => {
+    setNewEntry(prev => ({
+      ...prev,
+      blueprints: [...prev.blueprints, '']
+    }));
+  };
+
+  const updateNewEntryBlueprint = (index, value) => {
+    setNewEntry(prev => ({
+      ...prev,
+      blueprints: prev.blueprints.map((bp, i) => i === index ? value : bp)
+    }));
+  };
+
+  const deleteNewEntryBlueprint = (index) => {
+    setNewEntry(prev => ({
+      ...prev,
+      blueprints: prev.blueprints.filter((_, i) => i !== index)
+    }));
+  };
+
+  const saveNewEntry = () => {
+    if (!newEntry.name) {
+      toast.error('Entry name is required');
+      return;
+    }
+
+    const filteredBlueprints = newEntry.blueprints.filter(bp => bp.trim() !== '');
 
     setConfig(prev => {
       const newConfig = { ...prev };
       if (!newConfig.CustomTracking) newConfig.CustomTracking = {};
-      if (!newConfig.CustomTracking[categoryId]) newConfig.CustomTracking[categoryId] = {};
-      newConfig.CustomTracking[categoryId][entryName] = [];
+      if (!newConfig.CustomTracking[activeCategory]) newConfig.CustomTracking[activeCategory] = {};
+      newConfig.CustomTracking[activeCategory][newEntry.name] = filteredBlueprints;
       return newConfig;
     });
+
+    setShowAddModal(false);
     toast.success('Entry added');
     saveConfig();
   };
@@ -121,6 +158,7 @@ const Tracking = () => {
 
   const renderCustomTracking = () => {
     const entries = config.CustomTracking?.[activeCategory] || {};
+    const currentCategoryType = trackingCategories.find(c => c.id === activeCategory)?.type;
 
     return (
       <div className="space-y-6">
@@ -148,7 +186,7 @@ const Tracking = () => {
             <h2 className="text-2xl font-semibold">
               {trackingCategories.find(c => c.id === activeCategory)?.name}
             </h2>
-            <Button onClick={() => addEntry(activeCategory)}>
+            <Button onClick={() => openAddEntryModal(activeCategory)} data-testid="add-entry-btn">
               <Plus className="w-4 h-4 mr-2" />
               Add Entry
             </Button>
@@ -156,7 +194,7 @@ const Tracking = () => {
 
           {Object.keys(entries).length === 0 && (
             <p className="text-sm text-muted-foreground text-center py-12">
-              No entries. Click "+ Add Entry" to create one.
+              No entries. Click &quot;+ Add Entry&quot; to create one.
             </p>
           )}
 
@@ -181,8 +219,8 @@ const Tracking = () => {
                     <BlueprintSelector
                       value={bp}
                       onChange={(value) => updateBlueprint(activeCategory, entryName, index, value)}
-                      type={trackingCategories.find(c => c.id === activeCategory)?.type}
-                      placeholder="Blueprint path or Entity ID..."
+                      type={currentCategoryType}
+                      placeholder="Select from wiki or paste blueprint path..."
                     />
                     <Button
                       variant="destructive"
@@ -195,7 +233,7 @@ const Tracking = () => {
                 ))}
                 {blueprints.length === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    No blueprints. Click "+ Add Blueprint" above.
+                    No blueprints. Click &quot;+ Add Blueprint&quot; above.
                   </p>
                 )}
               </div>
@@ -220,7 +258,7 @@ const Tracking = () => {
 
         {items.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-12">
-            No items. Click "+ Add" to create one.
+            No items. Click &quot;+ Add&quot; to create one.
           </p>
         )}
 
@@ -247,57 +285,119 @@ const Tracking = () => {
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-6">
-      <div>
-        <h1 className="text-4xl font-bold tracking-tight">Tracking</h1>
-        <p className="text-sm text-muted-foreground mt-2">Custom tracking configuration</p>
+    <>
+      <div className="p-6 md:p-8 space-y-6">
+        <div>
+          <h1 className="text-4xl font-bold tracking-tight">Tracking</h1>
+          <p className="text-sm text-muted-foreground mt-2">Custom tracking configuration</p>
+        </div>
+
+        <Tabs defaultValue="custom" className="w-full">
+          <TabsList className="inline-flex">
+            <TabsTrigger value="custom">Custom Tracking</TabsTrigger>
+            <TabsTrigger value="boss">Boss Dinos</TabsTrigger>
+            <TabsTrigger value="tamed">Tamed Dinos Ignore</TabsTrigger>
+            <TabsTrigger value="harvest">Harvest Dinos Ignore</TabsTrigger>
+            <TabsTrigger value="wildkill">Wild Kill Ignore</TabsTrigger>
+            <TabsTrigger value="killlevel">Kill Level Ignore</TabsTrigger>
+            <TabsTrigger value="tamelevel">Tame Level Ignore</TabsTrigger>
+            <TabsTrigger value="structures">Structures Ignore</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="custom" className="mt-6">
+            {renderCustomTracking()}
+          </TabsContent>
+
+          <TabsContent value="boss" className="mt-6 rounded-xl border border-border bg-surface p-6">
+            {renderSimpleList('BossDinos', 'Boss Dinos')}
+          </TabsContent>
+
+          <TabsContent value="tamed" className="mt-6 rounded-xl border border-border bg-surface p-6">
+            {renderSimpleList('TamedDinosIgnore', 'Tamed Dinos Ignore List')}
+          </TabsContent>
+
+          <TabsContent value="harvest" className="mt-6 rounded-xl border border-border bg-surface p-6">
+            {renderSimpleList('HarvestDinosIgnore', 'Harvest Dinos Ignore')}
+          </TabsContent>
+
+          <TabsContent value="wildkill" className="mt-6 rounded-xl border border-border bg-surface p-6">
+            {renderSimpleList('WildKillIgnore', 'Wild Kill Ignore')}
+          </TabsContent>
+
+          <TabsContent value="killlevel" className="mt-6 rounded-xl border border-border bg-surface p-6">
+            {renderSimpleList('KillLevelIgnore', 'Kill Level Ignore')}
+          </TabsContent>
+
+          <TabsContent value="tamelevel" className="mt-6 rounded-xl border border-border bg-surface p-6">
+            {renderSimpleList('TameLevelIgnore', 'Tame Level Ignore')}
+          </TabsContent>
+
+          <TabsContent value="structures" className="mt-6 rounded-xl border border-border bg-surface p-6">
+            {renderSimpleList('StructuresIgnore', 'Structures Ignore')}
+          </TabsContent>
+        </Tabs>
       </div>
 
-      <Tabs defaultValue="custom" className="w-full">
-        <TabsList className="inline-flex">
-          <TabsTrigger value="custom">Custom Tracking</TabsTrigger>
-          <TabsTrigger value="boss">Boss Dinos</TabsTrigger>
-          <TabsTrigger value="tamed">Tamed Dinos Ignore</TabsTrigger>
-          <TabsTrigger value="harvest">Harvest Dinos Ignore</TabsTrigger>
-          <TabsTrigger value="wildkill">Wild Kill Ignore</TabsTrigger>
-          <TabsTrigger value="killlevel">Kill Level Ignore</TabsTrigger>
-          <TabsTrigger value="tamelevel">Tame Level Ignore</TabsTrigger>
-          <TabsTrigger value="structures">Structures Ignore</TabsTrigger>
-        </TabsList>
+      {/* Add Entry Modal */}
+      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add Entry - {trackingCategories.find(c => c.id === activeCategory)?.name}</DialogTitle>
+          </DialogHeader>
 
-        <TabsContent value="custom" className="mt-6">
-          {renderCustomTracking()}
-        </TabsContent>
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <Label>Entry Name</Label>
+              <Input
+                value={newEntry.name}
+                onChange={(e) => setNewEntry({ ...newEntry, name: e.target.value })}
+                placeholder="e.g., RexKill, AlphaRaptor, MetalGathering..."
+              />
+            </div>
 
-        <TabsContent value="boss" className="mt-6 rounded-xl border border-border bg-surface p-6">
-          {renderSimpleList('BossDinos', 'Boss Dinos')}
-        </TabsContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label className="text-base">Blueprint Paths</Label>
+                <Button onClick={addBlueprintToNewEntry} size="sm" variant="outline">
+                  + Add Blueprint
+                </Button>
+              </div>
 
-        <TabsContent value="tamed" className="mt-6 rounded-xl border border-border bg-surface p-6">
-          {renderSimpleList('TamedDinosIgnore', 'Tamed Dinos Ignore List')}
-        </TabsContent>
+              <div className="space-y-2">
+                {newEntry.blueprints.map((bp, index) => (
+                  <div key={index} className="flex gap-2">
+                    <BlueprintSelector
+                      value={bp}
+                      onChange={(value) => updateNewEntryBlueprint(index, value)}
+                      type={trackingCategories.find(c => c.id === activeCategory)?.type}
+                      placeholder="Select from wiki or paste blueprint path..."
+                    />
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      onClick={() => deleteNewEntryBlueprint(index)}
+                      disabled={newEntry.blueprints.length === 1}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-        <TabsContent value="harvest" className="mt-6 rounded-xl border border-border bg-surface p-6">
-          {renderSimpleList('HarvestDinosIgnore', 'Harvest Dinos Ignore')}
-        </TabsContent>
-
-        <TabsContent value="wildkill" className="mt-6 rounded-xl border border-border bg-surface p-6">
-          {renderSimpleList('WildKillIgnore', 'Wild Kill Ignore')}
-        </TabsContent>
-
-        <TabsContent value="killlevel" className="mt-6 rounded-xl border border-border bg-surface p-6">
-          {renderSimpleList('KillLevelIgnore', 'Kill Level Ignore')}
-        </TabsContent>
-
-        <TabsContent value="tamelevel" className="mt-6 rounded-xl border border-border bg-surface p-6">
-          {renderSimpleList('TameLevelIgnore', 'Tame Level Ignore')}
-        </TabsContent>
-
-        <TabsContent value="structures" className="mt-6 rounded-xl border border-border bg-surface p-6">
-          {renderSimpleList('StructuresIgnore', 'Structures Ignore')}
-        </TabsContent>
-      </Tabs>
-    </div>
+            <div className="flex gap-2 justify-end pt-4">
+              <Button variant="outline" onClick={() => setShowAddModal(false)}>
+                Cancel
+              </Button>
+              <Button onClick={saveNewEntry}>
+                <Save className="w-4 h-4 mr-2" />
+                Save Entry
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
