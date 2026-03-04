@@ -2,9 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import { 
   Home, Settings, Gift, Target, Activity, MessageSquare, 
-  Database, Upload, Moon, Sun, Menu, X 
+  Database, Upload, Moon, Sun, Menu, X, Save 
 } from 'lucide-react';
-import { Toaster } from './components/ui/sonner';
+import { Toaster, toast } from './components/ui/sonner';
+import { Switch } from './components/ui/switch';
+import { Label } from './components/ui/label';
+import { Button } from './components/ui/button';
+import axios from 'axios';
 import './App.css';
 
 // Pages
@@ -20,12 +24,53 @@ import ImportExport from './pages/ImportExport';
 const App = () => {
   const [theme, setTheme] = useState('dark');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [autoSave, setAutoSave] = useState(false);
+  const [config, setConfig] = useState({});
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'dark';
     setTheme(savedTheme);
     document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+    
+    const savedAutoSave = localStorage.getItem('autoSave') === 'true';
+    setAutoSave(savedAutoSave);
+    
+    fetchConfig();
   }, []);
+
+  useEffect(() => {
+    if (autoSave) {
+      const interval = setInterval(() => {
+        saveConfig();
+      }, 10000); // 10 seconds
+      return () => clearInterval(interval);
+    }
+  }, [autoSave, config]);
+
+  const fetchConfig = async () => {
+    try {
+      const response = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/config`);
+      setConfig(response.data.data || {});
+    } catch (error) {
+      console.error('Error fetching config:', error);
+    }
+  };
+
+  const saveConfig = async () => {
+    try {
+      await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/config`, config);
+      toast.success('Configuration saved');
+    } catch (error) {
+      toast.error('Failed to save configuration');
+    }
+  };
+
+  const toggleAutoSave = () => {
+    const newValue = !autoSave;
+    setAutoSave(newValue);
+    localStorage.setItem('autoSave', newValue.toString());
+    toast.success(newValue ? 'Auto-save enabled' : 'Auto-save disabled');
+  };
 
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
@@ -97,13 +142,36 @@ const App = () => {
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
 
-            <button
-              onClick={toggleTheme}
-              data-testid="theme-toggle"
-              className="p-2 hover:bg-accent rounded-md transition-colors"
-            >
-              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-            </button>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="auto-save"
+                  checked={autoSave}
+                  onCheckedChange={toggleAutoSave}
+                />
+                <Label htmlFor="auto-save" className="text-sm cursor-pointer">
+                  Auto Save {autoSave && '(10s)'}
+                </Label>
+              </div>
+
+              <Button
+                onClick={saveConfig}
+                variant="default"
+                size="sm"
+                data-testid="global-save-btn"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                Save
+              </Button>
+
+              <button
+                onClick={toggleTheme}
+                data-testid="theme-toggle"
+                className="p-2 hover:bg-accent rounded-md transition-colors"
+              >
+                {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              </button>
+            </div>
           </header>
 
           {/* Page Content */}
