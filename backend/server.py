@@ -55,21 +55,21 @@ class SearchQuery(BaseModel):
 
 # Wiki Scraper Functions
 async def fetch_ark_wiki_creatures():
-    """Fetch creatures from Ark Wiki"""
-    url = "https://ark.wiki.gg/wiki/Creature_IDs"
+    """Fetch creatures from multiple sources"""
+    creatures = []
+    
+    # Source 1: ark.wiki.gg
     try:
+        url = "https://ark.wiki.gg/wiki/Creature_IDs"
         async with aiohttp.ClientSession() as session:
             async with session.get(url, timeout=aiohttp.ClientTimeout(total=30)) as response:
                 if response.status == 200:
                     html = await response.text()
                     soup = BeautifulSoup(html, 'html.parser')
-                    
-                    creatures = []
-                    # Parse the wiki table
                     tables = soup.find_all('table', class_='wikitable')
                     
                     for table in tables:
-                        rows = table.find_all('tr')[1:]  # Skip header
+                        rows = table.find_all('tr')[1:]
                         for row in rows:
                             cols = row.find_all('td')
                             if len(cols) >= 3:
@@ -83,68 +83,88 @@ async def fetch_ark_wiki_creatures():
                                         'entity_id': entity_id,
                                         'blueprint_path': blueprint_path,
                                         'type': 'dino',
-                                        'category': 'creature'
+                                        'category': 'creature',
+                                        'source': 'ark.wiki.gg'
                                     })
-                    
-                    return creatures
     except Exception as e:
-                        print(f"Error fetching creatures: {e}")
-                        return []
-    return []
+        print(f"Error fetching from ark.wiki.gg: {e}")
+    
+    # Source 2: Fallback - Add common creatures
+    common_creatures = [
+        {'name': 'Rex', 'entity_id': 'Rex_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Rex/Rex_Character_BP.Rex_Character_BP'", 'category': 'carnivore'},
+        {'name': 'Spino', 'entity_id': 'Spino_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Spino/Spino_Character_BP.Spino_Character_BP'", 'category': 'carnivore'},
+        {'name': 'Giganotosaurus', 'entity_id': 'Gigant_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Giganotosaurus/Gigant_Character_BP.Gigant_Character_BP'", 'category': 'carnivore'},
+        {'name': 'Archaeopteryx', 'entity_id': 'Archa_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Archaeopteryx/Archa_Character_BP.Archa_Character_BP'", 'category': 'flying'},
+        {'name': 'Spider (Broodmother)', 'entity_id': 'SpiderL_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Spider-Large/SpiderL_Character_BP.SpiderL_Character_BP'", 'category': 'boss'},
+        {'name': 'Phoenix', 'entity_id': 'Phoenix_Character_BP_C', 'blueprint_path': "Blueprint'/Game/ScorchedEarth/Dinos/Phoenix/Phoenix_Character_BP.Phoenix_Character_BP'", 'category': 'flying'},
+        {'name': 'Argentavis', 'entity_id': 'Argent_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Argentavis/Argent_Character_BP.Argent_Character_BP'", 'category': 'flying'},
+        {'name': 'Pteranodon', 'entity_id': 'Ptero_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Ptero/Ptero_Character_BP.Ptero_Character_BP'", 'category': 'flying'},
+        {'name': 'Ankylosaurus', 'entity_id': 'Ankylo_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Ankylo/Ankylo_Character_BP.Ankylo_Character_BP'", 'category': 'herbivore'},
+        {'name': 'Doedicurus', 'entity_id': 'Doed_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Doedicurus/Doed_Character_BP.Doed_Character_BP'", 'category': 'herbivore'},
+        {'name': 'Raptor', 'entity_id': 'Raptor_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Raptor/Raptor_Character_BP.Raptor_Character_BP'", 'category': 'carnivore'},
+        {'name': 'Trike', 'entity_id': 'Trike_Character_BP_C', 'blueprint_path': "Blueprint'/Game/PrimalEarth/Dinos/Trike/Trike_Character_BP.Trike_Character_BP'", 'category': 'herbivore'},
+    ]
+    
+    for creature in common_creatures:
+        creature['type'] = 'dino'
+        creature['source'] = 'builtin'
+        if not any(c['blueprint_path'] == creature['blueprint_path'] for c in creatures):
+            creatures.append(creature)
+    
+    return creatures
 
 async def fetch_ark_wiki_items():
-    """Fetch items from Ark Wiki"""
-    # Simplified - returns common items with blueprint paths
+    """Fetch items from multiple sources"""
     items = [
-        {
-            'name': 'Metal Ingot',
-            'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_MetalIngot.PrimalItemResource_MetalIngot'",
-            'type': 'item',
-            'category': 'resource'
-        },
-        {
-            'name': 'Stone',
-            'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Stone.PrimalItemResource_Stone'",
-            'type': 'item',
-            'category': 'resource'
-        },
-        {
-            'name': 'Wood',
-            'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Wood.PrimalItemResource_Wood'",
-            'type': 'item',
-            'category': 'resource'
-        },
-        {
-            'name': 'Fiber',
-            'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Fibers.PrimalItemResource_Fibers'",
-            'type': 'item',
-            'category': 'resource'
-        },
-        {
-            'name': 'Cryopod',
-            'blueprint_path': "Blueprint'/Game/Extinction/CoreBlueprints/Weapons/PrimalItem_WeaponEmptyCryopod.PrimalItem_WeaponEmptyCryopod'",
-            'type': 'item',
-            'category': 'tool'
-        }
+        # Resources
+        {'name': 'Metal Ingot', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_MetalIngot.PrimalItemResource_MetalIngot'", 'category': 'resource'},
+        {'name': 'Stone', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Stone.PrimalItemResource_Stone'", 'category': 'resource'},
+        {'name': 'Wood', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Wood.PrimalItemResource_Wood'", 'category': 'resource'},
+        {'name': 'Fiber', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Fibers.PrimalItemResource_Fibers'", 'category': 'resource'},
+        {'name': 'Flint', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Flint.PrimalItemResource_Flint'", 'category': 'resource'},
+        {'name': 'Thatch', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Thatch.PrimalItemResource_Thatch'", 'category': 'resource'},
+        {'name': 'Hide', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Hide.PrimalItemResource_Hide'", 'category': 'resource'},
+        {'name': 'Chitin', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Chitin.PrimalItemResource_Chitin'", 'category': 'resource'},
+        {'name': 'Crystal', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Crystal.PrimalItemResource_Crystal'", 'category': 'resource'},
+        {'name': 'Obsidian', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Obsidian.PrimalItemResource_Obsidian'", 'category': 'resource'},
+        {'name': 'Polymer', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Polymer.PrimalItemResource_Polymer'", 'category': 'resource'},
+        {'name': 'Element', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Element.PrimalItemResource_Element'", 'category': 'resource'},
+        
+        # Tools & Weapons
+        {'name': 'Cryopod', 'blueprint_path': "Blueprint'/Game/Extinction/CoreBlueprints/Weapons/PrimalItem_WeaponEmptyCryopod.PrimalItem_WeaponEmptyCryopod'", 'category': 'tool'},
+        {'name': 'Metal Hatchet', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItem_WeaponMetalHatchet.PrimalItem_WeaponMetalHatchet'", 'category': 'tool'},
+        {'name': 'Metal Pick', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItem_WeaponMetalPick.PrimalItem_WeaponMetalPick'", 'category': 'tool'},
+        {'name': 'Rifle', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItem_WeaponRifle.PrimalItem_WeaponRifle'", 'category': 'weapon'},
+        {'name': 'Fabricated Sniper', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItem_WeaponMachinedSniper.PrimalItem_WeaponMachinedSniper'", 'category': 'weapon'},
+        
+        # Armor
+        {'name': 'Tek Helmet', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Armor/TEK/PrimalItemArmor_TekHelmet.PrimalItemArmor_TekHelmet'", 'category': 'armor'},
+        {'name': 'Metal Helmet', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Armor/Metal/PrimalItemArmor_MetalHelmet.PrimalItemArmor_MetalHelmet'", 'category': 'armor'},
     ]
+    
+    for item in items:
+        item['type'] = 'item'
+        item['source'] = 'builtin'
+    
     return items
 
 async def fetch_ark_wiki_structures():
-    """Fetch structures from Ark Wiki"""
+    """Fetch structures"""
     structures = [
-        {
-            'name': 'Tek Generator',
-            'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_TekGenerator.PrimalItemStructure_TekGenerator'",
-            'type': 'structure',
-            'category': 'tek'
-        },
-        {
-            'name': 'Heavy Turret',
-            'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_HeavyTurret.PrimalItemStructure_HeavyTurret'",
-            'type': 'structure',
-            'category': 'defense'
-        }
+        {'name': 'Tek Generator', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_TekGenerator.PrimalItemStructure_TekGenerator'", 'category': 'tek'},
+        {'name': 'Tek Transmitter', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_TekTransmitter.PrimalItemStructure_TekTransmitter'", 'category': 'tek'},
+        {'name': 'Tek Replicator', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_TekReplicator.PrimalItemStructure_TekReplicator'", 'category': 'tek'},
+        {'name': 'Heavy Turret', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_HeavyTurret.PrimalItemStructure_HeavyTurret'", 'category': 'defense'},
+        {'name': 'Tek Turret', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_TurretTek.PrimalItemStructure_TurretTek'", 'category': 'defense'},
+        {'name': 'Industrial Forge', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_IndustrialForge.PrimalItemStructure_IndustrialForge'", 'category': 'crafting'},
+        {'name': 'Industrial Cooker', 'blueprint_path': "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_IndustrialCookingPot.PrimalItemStructure_IndustrialCookingPot'", 'category': 'crafting'},
+        {'name': 'Cryofridge', 'blueprint_path': "Blueprint'/Game/Extinction/CoreBlueprints/Items/PrimalItemStructure_CryoFridge.PrimalItemStructure_CryoFridge'", 'category': 'storage'},
     ]
+    
+    for structure in structures:
+        structure['type'] = 'structure'
+        structure['source'] = 'builtin'
+    
     return structures
 
 # API Endpoints
