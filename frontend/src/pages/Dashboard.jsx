@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { FileJson, Target, Gift } from 'lucide-react';
+import { FileJson, Target, Gift, Activity } from 'lucide-react';
 import axios from 'axios';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
-    questsCount: 0,
-    lastSync: null
+    mainQuests: 0,
+    dailyQuests: 0,
+    weeklyQuests: 0,
+    totalQuests: 0
   });
 
   useEffect(() => {
@@ -17,92 +19,110 @@ const Dashboard = () => {
       const response = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/config`);
       const config = response.data.data || {};
       
+      const main = (config.Quests || []).length;
+      const daily = (config.DailyQuests || []).length;
+      const weekly = (config.WeeklyQuests || []).length;
+
       setStats({
-        questsCount: (config.Quests || []).length + (config.DailyQuests || []).length + (config.WeeklyQuests || []).length,
-        lastSync: config.updated_at || 'Never'
+        mainQuests: main,
+        dailyQuests: daily,
+        weeklyQuests: weekly,
+        totalQuests: main + daily + weekly
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
     }
   };
 
+  const statCards = [
+    { title: 'Total Quests', value: stats.totalQuests, icon: Target, color: 'text-primary' },
+    { title: 'Main Quests', value: stats.mainQuests, icon: Target, color: 'text-accent-foreground' },
+    { title: 'Daily Quests', value: stats.dailyQuests, icon: Activity, color: 'text-status-success' },
+    { title: 'Weekly Quests', value: stats.weeklyQuests, icon: Gift, color: 'text-status-info' },
+  ];
+
   return (
     <div className="p-6 md:p-8 space-y-8">
       <div>
         <h1 className="text-4xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-2">Ark Plugin Config Editor</p>
+        <p className="text-sm text-muted-foreground mt-2">Lethal Quests - Ark Plugin Config Editor</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-1 gap-6 max-w-md">
-        <div
-          data-testid="stat-card-total-quests"
-          className="p-6 rounded-xl border border-border bg-surface shadow-sm hover:shadow-md transition-shadow"
-        >
-          <div className="flex items-start justify-between">
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-muted-foreground">Total Quests</p>
-              <p className="text-3xl font-bold">{stats.questsCount}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {statCards.map((stat, index) => (
+          <div
+            key={index}
+            data-testid={`stat-card-${stat.title.toLowerCase().replace(/\s+/g, '-')}`}
+            className="p-6 rounded-xl border border-border bg-surface shadow-sm hover:shadow-md transition-all hover:border-primary/50"
+          >
+            <div className="flex flex-col space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
+                <stat.icon className={`w-5 h-5 ${stat.color}`} />
+              </div>
+              <p className="text-3xl font-bold">{stat.value}</p>
             </div>
-            <Target className="w-8 h-8 text-primary" />
           </div>
-        </div>
+        ))}
       </div>
 
       <div className="rounded-xl border border-border bg-surface p-6">
-        <h2 className="text-2xl font-semibold mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <h2 className="text-2xl font-semibold mb-6">Quick Actions</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <a
             href="/quests"
             data-testid="quick-action-quests"
-            className="p-4 rounded-lg border border-border hover:bg-accent transition-colors flex items-center gap-3"
+            className="group p-4 rounded-lg border border-border hover:bg-accent transition-all hover:border-primary/50 flex flex-col gap-3"
           >
-            <Target className="w-5 h-5 text-primary" />
+            <Target className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
             <div>
               <p className="font-medium">Create Quest</p>
-              <p className="text-xs text-muted-foreground">Add new main, daily or weekly quest</p>
+              <p className="text-xs text-muted-foreground">Add new quest</p>
             </div>
           </a>
+          
           <a
             href="/rewards"
             data-testid="quick-action-rewards"
-            className="p-4 rounded-lg border border-border hover:bg-accent transition-colors flex items-center gap-3"
+            className="group p-4 rounded-lg border border-border hover:bg-accent transition-all hover:border-primary/50 flex flex-col gap-3"
           >
-            <Gift className="w-5 h-5 text-primary" />
+            <Gift className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
             <div>
               <p className="font-medium">Manage Rewards</p>
-              <p className="text-xs text-muted-foreground">Configure dino and item rewards</p>
+              <p className="text-xs text-muted-foreground">Configure rewards</p>
             </div>
           </a>
-          <a
-            href="/import-export"
-            data-testid="quick-action-import"
-            className="p-4 rounded-lg border border-border hover:bg-accent transition-colors flex items-center gap-3"
-          >
-            <FileJson className="w-5 h-5 text-primary" />
-            <div>
-              <p className="font-medium">Import Config</p>
-              <p className="text-xs text-muted-foreground">Load configuration from JSON file</p>
-            </div>
-          </a>
+          
           <a
             href="/tracking"
             data-testid="quick-action-tracking"
-            className="p-4 rounded-lg border border-border hover:bg-accent transition-colors flex items-center gap-3"
+            className="group p-4 rounded-lg border border-border hover:bg-accent transition-all hover:border-primary/50 flex flex-col gap-3"
           >
-            <Target className="w-5 h-5 text-primary" />
+            <Activity className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
             <div>
               <p className="font-medium">Setup Tracking</p>
-              <p className="text-xs text-muted-foreground">Configure custom tracking events</p>
+              <p className="text-xs text-muted-foreground">Configure tracking</p>
+            </div>
+          </a>
+          
+          <a
+            href="/import-export"
+            data-testid="quick-action-import"
+            className="group p-4 rounded-lg border border-border hover:bg-accent transition-all hover:border-primary/50 flex flex-col gap-3"
+          >
+            <FileJson className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
+            <div>
+              <p className="font-medium">Import Config</p>
+              <p className="text-xs text-muted-foreground">Load from file</p>
             </div>
           </a>
         </div>
       </div>
 
-      <div className="rounded-xl border border-primary/20 bg-primary/5 p-6">
-        <h3 className="text-lg font-semibold mb-2">Ark Plugin Editor</h3>
+      <div className="rounded-xl border border-primary/30 bg-primary/5 p-6">
+        <h3 className="text-lg font-semibold mb-2 text-primary">Legendary Gaming - Lethal Quests</h3>
         <p className="text-sm text-muted-foreground">
-          Bu editor ile Ark Survival Evolved/Ascended quest plugin&#39;inizi kolayca yapılandırabilirsiniz. 
-          Görevler oluşturun, ödüller ekleyin ve tracking sistemlerini yapılandırın.
+          Ark Survival Evolved/Ascended quest plugin editor. Create quests, manage rewards, and configure tracking systems with ease.
         </p>
       </div>
     </div>

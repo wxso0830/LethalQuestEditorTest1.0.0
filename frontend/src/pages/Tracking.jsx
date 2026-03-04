@@ -4,15 +4,13 @@ import { toast } from 'sonner';
 import axios from 'axios';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import BlueprintSelector from '../components/BlueprintSelector';
 
 const Tracking = () => {
   const [config, setConfig] = useState({});
   const [loading, setLoading] = useState(true);
-  const [renamingEntry, setRenamingEntry] = useState(null);
-  const [newEntryName, setNewEntryName] = useState('');
+  const [activeCategory, setActiveCategory] = useState('DinoKills');
 
   const trackingCategories = [
     { id: 'DinoKills', name: 'Dino Kills', type: 'dino' },
@@ -40,6 +38,15 @@ const Tracking = () => {
     }
   };
 
+  const saveConfig = async () => {
+    try {
+      await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/config`, config);
+      toast.success('Configuration saved');
+    } catch (error) {
+      toast.error('Failed to save');
+    }
+  };
+
   const addEntry = (categoryId) => {
     const entryName = prompt('Entry name:');
     if (!entryName) return;
@@ -52,33 +59,10 @@ const Tracking = () => {
       return newConfig;
     });
     toast.success('Entry added');
+    saveConfig();
   };
 
-  const renameEntry = (categoryId, oldName, newName) => {
-    if (!newName || newName === oldName) return;
-    
-    setConfig(prev => {
-      const newConfig = { ...prev };
-      const entryData = newConfig.CustomTracking[categoryId][oldName];
-      delete newConfig.CustomTracking[categoryId][oldName];
-      newConfig.CustomTracking[categoryId][newName] = entryData;
-      return newConfig;
-    });
-    
-    setRenamingEntry(null);
-    toast.success('Entry renamed');
-  };
-
-  const deleteEntry = (categoryId, entryName) => {
-    setConfig(prev => {
-      const newConfig = { ...prev };
-      delete newConfig.CustomTracking[categoryId][entryName];
-      return newConfig;
-    });
-    toast.success('Entry deleted');
-  };
-
-  const addBlueprint = (categoryId, entryName) => {
+  const addBlueprintToEntry = (categoryId, entryName) => {
     setConfig(prev => {
       const newConfig = { ...prev };
       newConfig.CustomTracking[categoryId][entryName].push('');
@@ -102,124 +86,158 @@ const Tracking = () => {
     });
   };
 
-  const renderCategory = (category) => {
-    const entries = config.CustomTracking?.[category.id] || {};
-    const entryCount = Object.keys(entries).length;
+  const deleteEntry = (categoryId, entryName) => {
+    setConfig(prev => {
+      const newConfig = { ...prev };
+      delete newConfig.CustomTracking[categoryId][entryName];
+      return newConfig;
+    });
+    toast.success('Entry deleted');
+    saveConfig();
+  };
+
+  const addItemToList = (listKey) => {
+    const item = prompt('Enter blueprint path or entity ID:');
+    if (!item) return;
+
+    setConfig(prev => {
+      const newConfig = { ...prev };
+      if (!newConfig[listKey]) newConfig[listKey] = [];
+      newConfig[listKey].push(item);
+      return newConfig;
+    });
+    toast.success('Item added');
+    saveConfig();
+  };
+
+  const deleteItemFromList = (listKey, index) => {
+    setConfig(prev => {
+      const newConfig = { ...prev };
+      newConfig[listKey].splice(index, 1);
+      return newConfig;
+    });
+    saveConfig();
+  };
+
+  const renderCustomTracking = () => {
+    const entries = config.CustomTracking?.[activeCategory] || {};
 
     return (
-      <div
-        className="p-4 rounded-lg border border-border bg-card hover:border-primary/50 transition-colors cursor-pointer"
-      >
-        <div className="flex items-center justify-between">
-          <h3 className="font-semibold">{category.name}</h3>
-          <span className="text-xs text-muted-foreground">{entryCount} entries</span>
+      <div className="space-y-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {trackingCategories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setActiveCategory(cat.id)}
+              className={`p-4 rounded-lg border transition-colors text-left ${
+                activeCategory === cat.id
+                  ? 'border-primary bg-primary/10'
+                  : 'border-border bg-card hover:border-primary/50'
+              }`}
+            >
+              <h3 className="font-semibold">{cat.name}</h3>
+              <span className="text-xs text-muted-foreground">
+                {Object.keys(config.CustomTracking?.[cat.id] || {}).length} entries
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-semibold">
+              {trackingCategories.find(c => c.id === activeCategory)?.name}
+            </h2>
+            <Button onClick={() => addEntry(activeCategory)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Entry
+            </Button>
+          </div>
+
+          {Object.keys(entries).length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-12">
+              No entries. Click "+ Add Entry" to create one.
+            </p>
+          )}
+
+          {Object.entries(entries).map(([entryName, blueprints]) => (
+            <div key={entryName} className="p-6 rounded-xl border border-border bg-card space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-primary">{entryName}</h3>
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => addBlueprintToEntry(activeCategory, entryName)}>
+                    + Add Blueprint
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => {}}>Rename</Button>
+                  <Button size="sm" variant="outline" onClick={() => deleteEntry(activeCategory, entryName)}>
+                    Delete
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {blueprints.map((bp, index) => (
+                  <div key={index} className="flex gap-2">
+                    <BlueprintSelector
+                      value={bp}
+                      onChange={(value) => updateBlueprint(activeCategory, entryName, index, value)}
+                      type={trackingCategories.find(c => c.id === activeCategory)?.type}
+                      placeholder="Blueprint path or Entity ID..."
+                    />
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      onClick={() => deleteBlueprint(activeCategory, entryName, index)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ))}
+                {blueprints.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    No blueprints. Click "+ Add Blueprint" above.
+                  </p>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
   };
 
-  const renderEntries = (categoryId, categoryName, type) => {
-    const entries = config.CustomTracking?.[categoryId] || {};
+  const renderSimpleList = (listKey, title) => {
+    const items = config[listKey] || [];
 
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold">{categoryName}</h2>
-          <Button onClick={() => addEntry(categoryId)} data-testid={`add-entry-${categoryId}-btn`}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Entry
+          <h2 className="text-2xl font-semibold">{title}</h2>
+          <Button onClick={() => addItemToList(listKey)}>
+            + Add
           </Button>
         </div>
 
-        {Object.keys(entries).length === 0 && (
+        {items.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-12">
-            No entries. Click &quot;+ Add Entry&quot; to create one.
+            No items. Click "+ Add" to create one.
           </p>
         )}
 
-        {Object.entries(entries).map(([entryName, blueprints]) => (
-          <div key={entryName} className="p-6 rounded-xl border border-border bg-card space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                {renamingEntry === `${categoryId}-${entryName}` ? (
-                  <div className="flex items-center gap-2">
-                    <Input
-                      value={newEntryName}
-                      onChange={(e) => setNewEntryName(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          renameEntry(categoryId, entryName, newEntryName);
-                        }
-                      }}
-                      className="w-40"
-                      autoFocus
-                    />
-                    <Button size="sm" onClick={() => renameEntry(categoryId, entryName, newEntryName)}>
-                      Save
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => setRenamingEntry(null)}>
-                      Cancel
-                    </Button>
-                  </div>
-                ) : (
-                  <>
-                    <h3 className="text-lg font-semibold text-primary">{entryName}</h3>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        setRenamingEntry(`${categoryId}-${entryName}`);
-                        setNewEntryName(entryName);
-                      }}
-                    >
-                      Rename
-                    </Button>
-                  </>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => addBlueprint(categoryId, entryName)}
-                >
-                  + Add Blueprint
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => deleteEntry(categoryId, entryName)}
-                >
-                  Delete
-                </Button>
-              </div>
+        <div className="space-y-2">
+          {items.map((item, index) => (
+            <div key={index} className="p-4 rounded-lg border border-border bg-card flex items-center justify-between">
+              <span className="font-mono text-sm">{item}</span>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => deleteItemFromList(listKey, index)}
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
             </div>
-
-            <div className="space-y-2">
-              {blueprints.map((bp, index) => (
-                <div key={index} className="flex gap-2">
-                  <BlueprintSelector
-                    value={bp}
-                    onChange={(value) => updateBlueprint(categoryId, entryName, index, value)}
-                    type={type}
-                    placeholder="Blueprint path or Entity ID..."
-                  />
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    onClick={() => deleteBlueprint(categoryId, entryName, index)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
-              {blueprints.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  No blueprints. Click &quot;+ Add Blueprint&quot; above.
-                </p>
-              )}
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     );
   };
@@ -247,20 +265,36 @@ const Tracking = () => {
           <TabsTrigger value="structures">Structures Ignore</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="custom" className="mt-6 space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {trackingCategories.map((cat) => renderCategory(cat))}
-          </div>
+        <TabsContent value="custom" className="mt-6">
+          {renderCustomTracking()}
+        </TabsContent>
 
-          <div className="rounded-xl border border-border bg-surface p-6">
-            {trackingCategories.map((cat) => (
-              <Tabs key={cat.id} defaultValue={cat.id} className="w-full">
-                <TabsContent value={cat.id}>
-                  {renderEntries(cat.id, cat.name, cat.type)}
-                </TabsContent>
-              </Tabs>
-            ))}
-          </div>
+        <TabsContent value="boss" className="mt-6 rounded-xl border border-border bg-surface p-6">
+          {renderSimpleList('BossDinos', 'Boss Dinos')}
+        </TabsContent>
+
+        <TabsContent value="tamed" className="mt-6 rounded-xl border border-border bg-surface p-6">
+          {renderSimpleList('TamedDinosIgnore', 'Tamed Dinos Ignore List')}
+        </TabsContent>
+
+        <TabsContent value="harvest" className="mt-6 rounded-xl border border-border bg-surface p-6">
+          {renderSimpleList('HarvestDinosIgnore', 'Harvest Dinos Ignore')}
+        </TabsContent>
+
+        <TabsContent value="wildkill" className="mt-6 rounded-xl border border-border bg-surface p-6">
+          {renderSimpleList('WildKillIgnore', 'Wild Kill Ignore')}
+        </TabsContent>
+
+        <TabsContent value="killlevel" className="mt-6 rounded-xl border border-border bg-surface p-6">
+          {renderSimpleList('KillLevelIgnore', 'Kill Level Ignore')}
+        </TabsContent>
+
+        <TabsContent value="tamelevel" className="mt-6 rounded-xl border border-border bg-surface p-6">
+          {renderSimpleList('TameLevelIgnore', 'Tame Level Ignore')}
+        </TabsContent>
+
+        <TabsContent value="structures" className="mt-6 rounded-xl border border-border bg-surface p-6">
+          {renderSimpleList('StructuresIgnore', 'Structures Ignore')}
         </TabsContent>
       </Tabs>
     </div>

@@ -69,7 +69,7 @@ const GeneralSettings = () => {
         </Button>
       </div>
 
-      <Tabs defaultValue="license" className="w-full">
+      <Tabs defaultValue="commands" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="license">License & Root</TabsTrigger>
           <TabsTrigger value="commands">Commands</TabsTrigger>
