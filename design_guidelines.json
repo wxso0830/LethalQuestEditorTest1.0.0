@@ -1,0 +1,158 @@
+{
+  "project_name": "Ark Survival Plugin Editor",
+  "design_philosophy": {
+    "identity": "The Performance Pro",
+    "vibe": "High-Tech Command Center",
+    "core_principles": [
+      "Information Density without Clutter",
+      "Visual Hierarchy through Contrast",
+      "Type-Safe Aesthetics (Monospace for Data)",
+      "Gaming-Native Dark Mode"
+    ]
+  },
+  "typography": {
+    "font_family": {
+      "heading": "Manrope, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-4xl font-bold tracking-tight",
+      "h2": "text-3xl font-semibold tracking-tight",
+      "h3": "text-2xl font-semibold",
+      "h4": "text-xl font-medium",
+      "body": "text-sm leading-relaxed",
+      "small": "text-xs font-medium text-muted-foreground",
+      "code": "font-mono text-xs bg-muted/50 px-1 py-0.5 rounded"
+    }
+  },
+  "colors": {
+    "theme_strategy": "toggle",
+    "default_theme": "dark",
+    "palette": {
+      "primary": {
+        "DEFAULT": "#E84D3D",
+        "foreground": "#FFFFFF",
+        "hover": "#D63E30"
+      },
+      "secondary": {
+        "DEFAULT": "#27272A",
+        "foreground": "#FAFAFA"
+      },
+      "accent": {
+        "DEFAULT": "#06B6D4", 
+        "foreground": "#FFFFFF",
+        "description": "Cyan for tech/data highlights (Blueprint paths)"
+      },
+      "background": {
+        "dark": "#09090B",
+        "light": "#FFFFFF"
+      },
+      "surface": {
+        "dark": "#18181B",
+        "light": "#F4F4F5"
+      },
+      "border": {
+        "dark": "#27272A",
+        "light": "#E4E4E7"
+      },
+      "status": {
+        "success": "#22C55E",
+        "warning": "#EAB308",
+        "error": "#EF4444",
+        "info": "#3B82F6"
+      }
+    }
+  },
+  "layout_system": {
+    "grid_strategy": "Bento Grid",
+    "spacing": {
+      "container_padding": "p-6 md:p-8",
+      "section_gap": "gap-6",
+      "item_gap": "gap-4"
+    },
+    "sidebar": {
+      "width": "w-64",
+      "state": "Collapsible",
+      "style": "Border-right, distinct background"
+    },
+    "card_style": {
+      "rounded": "rounded-xl",
+      "border": "border border-border",
+      "shadow": "shadow-sm hover:shadow-md transition-shadow"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+      "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+      "ghost": "hover:bg-accent hover:text-accent-foreground",
+      "destructive": "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+    },
+    "inputs": {
+      "default": "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+      "code_editor": "font-mono text-sm bg-muted/30 border-muted-foreground/20"
+    },
+    "cards": {
+      "dashboard_stat": "p-6 flex flex-col gap-2",
+      "feature_card": "p-6 flex flex-col gap-4 h-full"
+    },
+    "navigation": {
+      "sidebar_item": "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
+      "active_item": "bg-primary/10 text-primary hover:bg-primary/20"
+    }
+  },
+  "motion": {
+    "default_transition": "transition-all duration-200 ease-in-out",
+    "hover_lift": "hover:-translate-y-1",
+    "micro_interactions": {
+      "button_press": "active:scale-95",
+      "accordion": "data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up"
+    }
+  },
+  "features_implementation_guide": {
+    "theme_toggle": {
+      "description": "Button in top right header to toggle between 'dark' and 'light' classes on HTML element.",
+      "component": "ThemeToggle"
+    },
+    "blueprint_selector": {
+      "description": "Combobox with search. Fetches data from backend (which scrapes Wiki). Displays Dino Name + Icon, returns Blueprint Path.",
+      "props": ["onSelect", "type (dino/item/structure)"]
+    },
+    "quest_editor": {
+      "structure": "Nested Accordion",
+      "levels": ["Quest Group", "Individual Quest", "Objectives", "Rewards"],
+      "ui_pattern": "Tree View or Indented Cards"
+    },
+    "wiki_scraper": {
+      "frontend_trigger": "Button 'Sync Wiki Data'",
+      "backend_endpoint": "/api/wiki/sync",
+      "status_indicator": "Progress bar or Toast notification"
+    },
+    "json_editor": {
+      "library": "@monaco-editor/react",
+      "theme": "vs-dark",
+      "location": "Separate tab or Split view"
+    }
+  },
+  "asset_urls": {
+    "logo_placeholder": "https://placehold.co/100x100/E84D3D/FFFFFF?text=ARK+Editor",
+    "dino_placeholder": "https://placehold.co/64x64/27272A/FFFFFF?text=Dino",
+    "item_placeholder": "https://placehold.co/64x64/27272A/FFFFFF?text=Item"
+  },
+  "universal_guidelines": [
+    "Use 'sonner' for all notifications (success/error).",
+    "Ensure all interactive elements have 'data-testid'.",
+    "Do NOT use 'transparent' backgrounds for dropdowns/modals.",
+    "Use Lucide React icons.",
+    "Validate all JSON inputs before saving.",
+    "Preserve comments in JSON if possible (or warn user they will be lost)."
+  ],
+  "file_structure_context": {
+    "framework": "React (Vite)",
+    "styling": "Tailwind CSS",
+    "language": "JavaScript (.jsx)",
+    "ui_lib": "Shadcn UI"
+  }
+}
