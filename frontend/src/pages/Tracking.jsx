@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Edit2, ChevronDown, ChevronRight, Package, Bug, Target, Crosshair } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronRight, Package, Bug, Target, Crosshair } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -9,8 +9,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../components/ui/collapsible';
 import BlueprintSelector from '../components/BlueprintSelector';
 import { extractNameFromBlueprint, DINOS, ITEMS } from '../data/arkData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const Tracking = ({ config, setConfig }) => {
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('DinoKills');
   const [showAddModal, setShowAddModal] = useState(false);
   const [modalCategory, setModalCategory] = useState('DinoKills');
@@ -18,14 +20,14 @@ const Tracking = ({ config, setConfig }) => {
   const [expandedEntries, setExpandedEntries] = useState({});
 
   const trackingCategories = [
-    { id: 'DinoKills', name: 'Dino Öldürme', type: 'dino', icon: Crosshair },
-    { id: 'DinoTaming', name: 'Dino Evcilleştirme', type: 'dino', icon: Bug },
-    { id: 'ResourceGathering', name: 'Kaynak Toplama', type: 'item', icon: Package },
-    { id: 'Crafted', name: 'Üretim', type: 'item', icon: Target },
-    { id: 'AutoBases', name: 'Auto Bases', type: 'structure', icon: Target },
-    { id: 'ServerEvents', name: 'Server Events', type: 'custom', icon: Target },
-    { id: 'StructuresDestroyed', name: 'Yapı Yıkım', type: 'structure', icon: Target },
-    { id: 'KillsByWeaponTypeDistance', name: 'Silah Mesafe Kill', type: 'custom', icon: Crosshair }
+    { id: 'DinoKills', name: t('tracking.dinoKills'), type: 'dino', icon: Crosshair },
+    { id: 'DinoTaming', name: t('tracking.dinoTaming'), type: 'dino', icon: Bug },
+    { id: 'ResourceGathering', name: t('tracking.resourceGathering'), type: 'item', icon: Package },
+    { id: 'Crafted', name: t('tracking.crafted'), type: 'item', icon: Target },
+    { id: 'AutoBases', name: t('tracking.autoBases'), type: 'structure', icon: Target },
+    { id: 'ServerEvents', name: t('tracking.serverEvents'), type: 'custom', icon: Target },
+    { id: 'StructuresDestroyed', name: t('tracking.structuresDestroyed'), type: 'structure', icon: Target },
+    { id: 'KillsByWeaponTypeDistance', name: t('tracking.killsByWeaponDistance'), type: 'custom', icon: Crosshair }
   ];
 
   const openAddEntryModal = (categoryId) => {
@@ -58,7 +60,7 @@ const Tracking = ({ config, setConfig }) => {
 
   const saveNewEntry = () => {
     if (!newEntry.name.trim()) {
-      toast.error('Entry ismi gerekli');
+      toast.error(t('toast.required'));
       return;
     }
 
@@ -74,7 +76,7 @@ const Tracking = ({ config, setConfig }) => {
 
     setShowAddModal(false);
     setExpandedEntries(prev => ({ ...prev, [`${modalCategory}-${newEntry.name}`]: true }));
-    toast.success('Entry eklendi');
+    toast.success(t('tracking.entryAdded'));
   };
 
   const addBlueprintToEntry = (categoryId, entryName) => {
@@ -110,14 +112,13 @@ const Tracking = ({ config, setConfig }) => {
       delete newConfig.CustomTracking[categoryId][entryName];
       return newConfig;
     });
-    toast.success('Entry silindi');
+    toast.success(t('tracking.entryDeleted'));
   };
 
   const toggleEntry = (key) => {
     setExpandedEntries(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  // Blueprint kartı
   const renderBlueprintCard = (blueprint, categoryId, entryName, index, type) => {
     const displayName = extractNameFromBlueprint(blueprint);
     const isDino = type === 'dino';
@@ -144,7 +145,7 @@ const Tracking = ({ config, setConfig }) => {
             {found?.name || displayName}
           </div>
           <div className="text-xs text-muted-foreground truncate font-mono">
-            {blueprint ? blueprint.substring(0, 35) + '...' : 'Boş'}
+            {blueprint ? blueprint.substring(0, 35) + '...' : t('common.empty')}
           </div>
         </div>
 
@@ -167,7 +168,6 @@ const Tracking = ({ config, setConfig }) => {
 
     return (
       <div className="space-y-6">
-        {/* Kategori seçimi */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {trackingCategories.map((cat) => {
             const Icon = cat.icon;
@@ -186,14 +186,13 @@ const Tracking = ({ config, setConfig }) => {
                 <Icon className={`w-5 h-5 mt-0.5 ${activeCategory === cat.id ? 'text-primary' : 'text-muted-foreground'}`} />
                 <div>
                   <h3 className="font-medium text-sm">{cat.name}</h3>
-                  <span className="text-xs text-muted-foreground">{count} entry</span>
+                  <span className="text-xs text-muted-foreground">{count} {t('tracking.entry')}</span>
                 </div>
               </button>
             );
           })}
         </div>
 
-        {/* Entry listesi */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">{currentCategory?.name}</h2>
@@ -203,15 +202,15 @@ const Tracking = ({ config, setConfig }) => {
               data-testid={`add-entry-${activeCategory}-btn`}
             >
               <Plus className="w-4 h-4 mr-2" />
-              Entry Ekle
+              {t('tracking.addEntry')}
             </Button>
           </div>
 
           {Object.keys(entries).length === 0 ? (
             <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
               <Target className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>Henüz entry yok</p>
-              <p className="text-sm">Entry ekleyerek başlayın</p>
+              <p>{t('tracking.noEntries')}</p>
+              <p className="text-sm">{t('tracking.noEntriesDesc')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -236,7 +235,7 @@ const Tracking = ({ config, setConfig }) => {
                           )}
                           <h3 className="font-medium text-primary">{entryName}</h3>
                           <span className="text-xs text-muted-foreground bg-accent/30 px-2 py-0.5 rounded">
-                            {blueprints.length} blueprint
+                            {blueprints.length} {t('tracking.blueprint')}
                           </span>
                         </div>
 
@@ -265,7 +264,7 @@ const Tracking = ({ config, setConfig }) => {
                       <div className="p-3 pt-0 space-y-3">
                         {blueprints.length === 0 ? (
                           <p className="text-sm text-muted-foreground text-center py-4">
-                            Blueprint yok
+                            {t('tracking.noBlueprints')}
                           </p>
                         ) : (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -275,7 +274,6 @@ const Tracking = ({ config, setConfig }) => {
                           </div>
                         )}
                         
-                        {/* Yeni blueprint ekleme */}
                         <div className="pt-2 border-t border-border">
                           <BlueprintSelector
                             value=""
@@ -290,7 +288,7 @@ const Tracking = ({ config, setConfig }) => {
                             }}
                             type={currentType}
                             showPreview={false}
-                            placeholder="Yeni blueprint ekle..."
+                            placeholder={t('tracking.addNewBlueprint')}
                           />
                         </div>
                       </div>
@@ -322,13 +320,13 @@ const Tracking = ({ config, setConfig }) => {
             }}
           >
             <Plus className="w-4 h-4 mr-2" />
-            Ekle
+            {t('common.add')}
           </Button>
         </div>
 
         {items.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
-            <p>Liste boş</p>
+            <p>{t('tracking.listEmpty')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -356,7 +354,7 @@ const Tracking = ({ config, setConfig }) => {
                       {found?.name || displayName}
                     </div>
                     <div className="text-xs text-muted-foreground truncate font-mono">
-                      {item || 'Boş'}
+                      {item || t('common.empty')}
                     </div>
                   </div>
 
@@ -380,7 +378,6 @@ const Tracking = ({ config, setConfig }) => {
           </div>
         )}
 
-        {/* Yeni item ekle */}
         <div className="pt-4 border-t border-border">
           <BlueprintSelector
             value=""
@@ -394,7 +391,7 @@ const Tracking = ({ config, setConfig }) => {
             }}
             type={type}
             showPreview={false}
-            placeholder="Wiki'den seç veya manuel gir..."
+            placeholder={t('wiki.searchPlaceholder')}
           />
         </div>
       </div>
@@ -405,19 +402,19 @@ const Tracking = ({ config, setConfig }) => {
     <>
       <div className="p-6 md:p-8 space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tracking</h1>
-          <p className="text-sm text-muted-foreground mt-1">Özel takip konfigürasyonu</p>
+          <h1 className="text-3xl font-bold tracking-tight">{t('tracking.title')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t('tracking.subtitle')}</p>
         </div>
 
         <Tabs defaultValue="custom" className="w-full">
           <TabsList className="flex flex-wrap h-auto gap-1">
-            <TabsTrigger value="custom">Custom Tracking</TabsTrigger>
-            <TabsTrigger value="boss">Boss Dinolar</TabsTrigger>
-            <TabsTrigger value="tamed">Tamed Ignore</TabsTrigger>
-            <TabsTrigger value="harvest">Harvest Ignore</TabsTrigger>
-            <TabsTrigger value="wildkill">Wild Kill Ignore</TabsTrigger>
-            <TabsTrigger value="killlevel">Kill Level Ignore</TabsTrigger>
-            <TabsTrigger value="tamelevel">Tame Level Ignore</TabsTrigger>
+            <TabsTrigger value="custom">{t('tracking.customTracking')}</TabsTrigger>
+            <TabsTrigger value="boss">{t('tracking.bossDinos')}</TabsTrigger>
+            <TabsTrigger value="tamed">{t('tracking.tamedIgnore')}</TabsTrigger>
+            <TabsTrigger value="harvest">{t('tracking.harvestIgnore')}</TabsTrigger>
+            <TabsTrigger value="wildkill">{t('tracking.wildKillIgnore')}</TabsTrigger>
+            <TabsTrigger value="killlevel">{t('tracking.killLevelIgnore')}</TabsTrigger>
+            <TabsTrigger value="tamelevel">{t('tracking.tameLevelIgnore')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="custom" className="mt-6">
@@ -425,57 +422,56 @@ const Tracking = ({ config, setConfig }) => {
           </TabsContent>
 
           <TabsContent value="boss" className="mt-6 rounded-xl border border-border bg-surface p-6">
-            {renderSimpleList('BossDinos', 'Boss Dinolar', 'dino')}
+            {renderSimpleList('BossDinos', t('tracking.bossDinos'), 'dino')}
           </TabsContent>
 
           <TabsContent value="tamed" className="mt-6 rounded-xl border border-border bg-surface p-6">
-            {renderSimpleList('TamedDinosIgnoreList', 'Tamed Dinos Ignore List', 'dino')}
+            {renderSimpleList('TamedDinosIgnoreList', t('tracking.tamedIgnore'), 'dino')}
           </TabsContent>
 
           <TabsContent value="harvest" className="mt-6 rounded-xl border border-border bg-surface p-6">
-            {renderSimpleList('HarvestDinosIgnoreList', 'Harvest Dinos Ignore List', 'dino')}
+            {renderSimpleList('HarvestDinosIgnoreList', t('tracking.harvestIgnore'), 'dino')}
           </TabsContent>
 
           <TabsContent value="wildkill" className="mt-6 rounded-xl border border-border bg-surface p-6">
-            {renderSimpleList('WildDinosKillIgnoreList', 'Wild Kill Ignore List', 'dino')}
+            {renderSimpleList('WildDinosKillIgnoreList', t('tracking.wildKillIgnore'), 'dino')}
           </TabsContent>
 
           <TabsContent value="killlevel" className="mt-6 rounded-xl border border-border bg-surface p-6">
-            {renderSimpleList('KillingMinimumLevelIngoreList', 'Kill Level Ignore List', 'dino')}
+            {renderSimpleList('KillingMinimumLevelIngoreList', t('tracking.killLevelIgnore'), 'dino')}
           </TabsContent>
 
           <TabsContent value="tamelevel" className="mt-6 rounded-xl border border-border bg-surface p-6">
-            {renderSimpleList('TamingMinimumLevelIngoreList', 'Tame Level Ignore List', 'dino')}
+            {renderSimpleList('TamingMinimumLevelIngoreList', t('tracking.tameLevelIgnore'), 'dino')}
           </TabsContent>
         </Tabs>
       </div>
 
-      {/* Add Entry Modal */}
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              Entry Ekle - {trackingCategories.find(c => c.id === modalCategory)?.name}
+              {t('tracking.addEntry')} - {trackingCategories.find(c => c.id === modalCategory)?.name}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label>Entry İsmi</Label>
+              <Label>{t('tracking.entryName')}</Label>
               <Input
                 value={newEntry.name}
                 onChange={(e) => setNewEntry({ ...newEntry, name: e.target.value })}
-                placeholder="örn: RexKill, AlphaRaptor, MetalGathering..."
+                placeholder={t('tracking.entryNamePlaceholder')}
                 data-testid="new-entry-name-input"
               />
             </div>
 
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <Label>Blueprint Path'ler</Label>
+                <Label>{t('tracking.blueprintPaths')}</Label>
                 <Button onClick={addBlueprintToNewEntry} size="sm" variant="outline">
                   <Plus className="w-4 h-4 mr-2" />
-                  Blueprint Ekle
+                  {t('tracking.addBlueprintPath')}
                 </Button>
               </div>
 
@@ -503,10 +499,10 @@ const Tracking = ({ config, setConfig }) => {
 
             <div className="flex gap-2 justify-end pt-4 border-t border-border">
               <Button variant="outline" onClick={() => setShowAddModal(false)}>
-                İptal
+                {t('common.cancel')}
               </Button>
               <Button onClick={saveNewEntry} data-testid="save-entry-btn">
-                Kaydet
+                {t('common.save')}
               </Button>
             </div>
           </div>

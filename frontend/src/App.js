@@ -10,6 +10,10 @@ import { Label } from './components/ui/label';
 import { Button } from './components/ui/button';
 import './App.css';
 
+// i18n
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
+import LanguageSelector from './components/LanguageSelector';
+
 // Pages
 import Dashboard from './pages/Dashboard';
 import GeneralSettings from './pages/GeneralSettings';
@@ -23,7 +27,8 @@ import ImportExport from './pages/ImportExport';
 // Check if running in Electron
 const isElectron = window.electronAPI !== undefined;
 
-const App = () => {
+const AppContent = () => {
+  const { t } = useLanguage();
   const [theme, setTheme] = useState('dark');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [autoSave, setAutoSave] = useState(false);
@@ -142,14 +147,14 @@ const App = () => {
   };
 
   const navigation = [
-    { name: 'Dashboard', path: '/', icon: Home, requiresConfig: true },
-    { name: 'General', path: '/general', icon: Settings, requiresConfig: true },
-    { name: 'Rewards', path: '/rewards', icon: Gift, requiresConfig: true },
-    { name: 'Quests', path: '/quests', icon: Target, requiresConfig: true },
-    { name: 'Tracking', path: '/tracking', icon: Activity, requiresConfig: true },
-    { name: 'Messages', path: '/messages', icon: MessageSquare, requiresConfig: true },
-    { name: 'Settings', path: '/settings', icon: Database, requiresConfig: true },
-    { name: 'Import/Export', path: '/import-export', icon: Upload, requiresConfig: false },
+    { name: t('nav.dashboard'), path: '/', icon: Home, requiresConfig: true },
+    { name: t('nav.general'), path: '/general', icon: Settings, requiresConfig: true },
+    { name: t('nav.rewards'), path: '/rewards', icon: Gift, requiresConfig: true },
+    { name: t('nav.quests'), path: '/quests', icon: Target, requiresConfig: true },
+    { name: t('nav.tracking'), path: '/tracking', icon: Activity, requiresConfig: true },
+    { name: t('nav.messages'), path: '/messages', icon: MessageSquare, requiresConfig: true },
+    { name: t('nav.settings'), path: '/settings', icon: Database, requiresConfig: true },
+    { name: t('nav.importExport'), path: '/import-export', icon: Upload, requiresConfig: false },
   ];
 
   return (
@@ -209,14 +214,14 @@ const App = () => {
                 <div className="flex items-center gap-2 border-l border-border pl-4">
                   <Button onClick={newConfig} variant="ghost" size="sm">
                     <FileText className="w-4 h-4 mr-2" />
-                    New
+                    {t('common.add')}
                   </Button>
                   <Button onClick={openConfigFile} variant="ghost" size="sm">
                     <FolderOpen className="w-4 h-4 mr-2" />
-                    Open
+                    {t('common.import')}
                   </Button>
                   <Button onClick={saveConfigAs} variant="ghost" size="sm">
-                    Save As
+                    {t('common.save')}
                   </Button>
                 </div>
               )}
@@ -238,7 +243,7 @@ const App = () => {
                       onCheckedChange={toggleAutoSave}
                     />
                     <Label htmlFor="auto-save" className="text-sm cursor-pointer">
-                      Auto Save
+                      {t('dashboard.autoSave')}
                     </Label>
                   </div>
 
@@ -250,10 +255,12 @@ const App = () => {
                     data-testid="global-save-btn"
                   >
                     <Save className="w-4 h-4 mr-2" />
-                    Save
+                    {t('common.save')}
                   </Button>
                 </>
               )}
+
+              <LanguageSelector />
 
               <button
                 onClick={toggleTheme}
@@ -286,15 +293,15 @@ const App = () => {
                 {saving ? (
                   <>
                     <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    <span className="text-muted-foreground">Saving...</span>
+                    <span className="text-muted-foreground">{t('common.loading')}</span>
                   </>
                 ) : lastSaved ? (
                   <>
                     <Check className="w-3 h-3 text-status-success" />
-                    <span className="text-muted-foreground">Saved {lastSaved.toLocaleTimeString()}</span>
+                    <span className="text-muted-foreground">{t('toast.saved')} {lastSaved.toLocaleTimeString()}</span>
                   </>
                 ) : (
-                  <span className="text-muted-foreground">Auto-save active</span>
+                  <span className="text-muted-foreground">{t('dashboard.autoSaveEnabled')}</span>
                 )}
               </div>
             </div>
@@ -305,18 +312,18 @@ const App = () => {
             <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 flex items-center justify-center">
               <div className="max-w-md p-8 rounded-xl border border-border bg-surface shadow-2xl text-center space-y-4">
                 <FolderOpen className="w-16 h-16 text-primary mx-auto" />
-                <h2 className="text-2xl font-bold">Welcome to Lethal Quests Editor</h2>
+                <h2 className="text-2xl font-bold">Lethal Quests Editor</h2>
                 <p className="text-muted-foreground">
-                  Open an existing config.json file or create a new one to get started.
+                  {t('importExport.importDesc')}
                 </p>
                 <div className="flex gap-3 justify-center pt-4">
                   <Button onClick={newConfig} size="lg">
                     <FileText className="w-5 h-5 mr-2" />
-                    New Config
+                    {t('common.add')}
                   </Button>
                   <Button onClick={openConfigFile} variant="outline" size="lg">
                     <FolderOpen className="w-5 h-5 mr-2" />
-                    Open Config
+                    {t('common.import')}
                   </Button>
                 </div>
               </div>
@@ -325,6 +332,15 @@ const App = () => {
         </div>
       </div>
     </Router>
+  );
+};
+
+// Main App with Provider
+const App = () => {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
   );
 };
 

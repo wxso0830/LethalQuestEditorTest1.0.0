@@ -7,8 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Switch } from '../components/ui/switch';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../components/ui/collapsible';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const Messages = ({ config, setConfig }) => {
+  const { t } = useLanguage();
   const [expandedMessages, setExpandedMessages] = useState({});
 
   const updateMessage = (key, field, value) => {
@@ -28,65 +30,64 @@ const Messages = ({ config, setConfig }) => {
   const notificationTypes = ['Chat', 'Top', 'Center', 'Bottom'];
   const colors = ['Blue', 'Red', 'Green', 'Yellow', 'White', 'Black', 'Orange', 'Purple'];
 
-  // Mesaj grupları
   const messageGroups = {
     system: {
-      title: 'Sistem Mesajları',
+      title: t('messages.system'),
       messages: [
-        { key: 'Sender', label: 'Sender', hasOnlyMessage: true },
-        { key: 'ExpReward', label: 'XP Ödülü' },
-        { key: 'ItemReward', label: 'Item Ödülü' },
-        { key: 'CommandReward', label: 'Komut Ödülü' },
-        { key: 'CryoReward', label: 'Cryo Ödülü' },
-        { key: 'CryoRewardDescription', label: 'Cryo Ödülü Açıklama' },
+        { key: 'Sender', label: t('messages.sender'), hasOnlyMessage: true },
+        { key: 'ExpReward', label: t('messages.expReward') },
+        { key: 'ItemReward', label: t('messages.itemReward') },
+        { key: 'CommandReward', label: t('messages.commandReward') },
+        { key: 'CryoReward', label: t('messages.cryoReward') },
+        { key: 'CryoRewardDescription', label: t('messages.cryoRewardDescription') },
       ]
     },
     pvp: {
-      title: 'PVP Mesajları',
+      title: t('messages.pvp'),
       messages: [
-        { key: 'KilledByPlayer', label: 'Oyuncu Öldürme', hasNotification: true },
-        { key: 'KilledByPlayerHeadshot', label: 'Oyuncu Headshot', hasNotification: true },
-        { key: 'KilledByPlayerDiscord', label: 'Oyuncu Kill (Discord)' },
-        { key: 'KilledByPlayerHeadshotDiscord', label: 'Headshot (Discord)' },
-        { key: 'KilledByDino', label: 'Dino ile Öldürme', hasNotification: true },
-        { key: 'KilledByDinoHeadshot', label: 'Dino Headshot', hasNotification: true },
-        { key: 'KilledByDinoDiscord', label: 'Dino Kill (Discord)' },
-        { key: 'KilledByDinoHeadshotDiscord', label: 'Dino Headshot (Discord)' },
+        { key: 'KilledByPlayer', label: t('messages.killedByPlayer'), hasNotification: true },
+        { key: 'KilledByPlayerHeadshot', label: t('messages.killedByPlayerHeadshot'), hasNotification: true },
+        { key: 'KilledByPlayerDiscord', label: t('messages.killedByPlayerDiscord') },
+        { key: 'KilledByPlayerHeadshotDiscord', label: t('messages.killedByPlayerHeadshotDiscord') },
+        { key: 'KilledByDino', label: t('messages.killedByDino'), hasNotification: true },
+        { key: 'KilledByDinoHeadshot', label: t('messages.killedByDinoHeadshot'), hasNotification: true },
+        { key: 'KilledByDinoDiscord', label: t('messages.killedByDinoDiscord') },
+        { key: 'KilledByDinoHeadshotDiscord', label: t('messages.killedByDinoHeadshotDiscord') },
       ]
     },
     honor: {
-      title: 'Honor Mesajları',
+      title: t('messages.honorMessages'),
       messages: [
-        { key: 'KillerNoHonor', label: 'Katil Honorless', hasNotification: true },
-        { key: 'VictimNoHonor', label: 'Kurban Honorless', hasNotification: true },
+        { key: 'KillerNoHonor', label: t('messages.killerNoHonor'), hasNotification: true },
+        { key: 'VictimNoHonor', label: t('messages.victimNoHonor'), hasNotification: true },
       ]
     },
     quest: {
-      title: 'Görev Mesajları',
+      title: t('messages.questMessages'),
       messages: [
-        { key: 'QuestCompleted', label: 'Görev Tamamlandı', hasNotification: true },
-        { key: 'DailyQuestCompleted', label: 'Günlük Görev Tamamlandı', hasNotification: true },
-        { key: 'WeeklyQuestCompleted', label: 'Haftalık Görev Tamamlandı', hasNotification: true },
-        { key: 'QuestDetail', label: 'Görev Detayı', hasNotification: true },
-        { key: 'DoesNotHaveQuest', label: 'Görev Yok' },
+        { key: 'QuestCompleted', label: t('messages.questCompleted'), hasNotification: true },
+        { key: 'DailyQuestCompleted', label: t('messages.dailyQuestCompleted'), hasNotification: true },
+        { key: 'WeeklyQuestCompleted', label: t('messages.weeklyQuestCompleted'), hasNotification: true },
+        { key: 'QuestDetail', label: t('messages.questDetail'), hasNotification: true },
+        { key: 'DoesNotHaveQuest', label: t('messages.doesNotHaveQuest') },
       ]
     },
     reward: {
-      title: 'Ödül Mesajları',
+      title: t('messages.rewardMessages'),
       messages: [
-        { key: 'UnclaimedRewards', label: 'Alınmamış Ödüller', hasNotification: true },
-        { key: 'ClaimedRewards', label: 'Ödüller Alındı', hasNotification: true },
+        { key: 'UnclaimedRewards', label: t('messages.unclaimedRewards'), hasNotification: true },
+        { key: 'ClaimedRewards', label: t('messages.claimedRewards'), hasNotification: true },
       ]
     },
     display: {
-      title: 'Görüntüleme Mesajları',
+      title: t('messages.display'),
       messages: [
-        { key: 'Stats', label: 'İstatistikler' },
-        { key: 'Quests', label: 'Görevler', hasNotification: true },
-        { key: 'QuestsCompleted', label: 'Tamamlanan Görevler', hasNotification: true },
-        { key: 'DailyQuest', label: 'Günlük Görev', hasNotification: true },
-        { key: 'WeeklyQuest', label: 'Haftalık Görev', hasNotification: true },
-        { key: 'LinkDiscord', label: 'Discord Bağla' },
+        { key: 'Stats', label: t('messages.stats') },
+        { key: 'Quests', label: t('messages.questsDisplay'), hasNotification: true },
+        { key: 'QuestsCompleted', label: t('messages.questsCompleted'), hasNotification: true },
+        { key: 'DailyQuest', label: t('messages.dailyQuest'), hasNotification: true },
+        { key: 'WeeklyQuest', label: t('messages.weeklyQuest'), hasNotification: true },
+        { key: 'LinkDiscord', label: t('messages.linkDiscord') },
       ]
     }
   };
@@ -122,16 +123,16 @@ const Messages = ({ config, setConfig }) => {
         <CollapsibleContent>
           <div className="p-4 pt-0 space-y-4">
             <div className="space-y-2">
-              <Label>Mesaj</Label>
+              <Label>{t('messages.message')}</Label>
               <Textarea
                 value={message.Message || ''}
                 onChange={(e) => updateMessage(messageKey, 'Message', e.target.value)}
-                placeholder="Mesaj metni..."
+                placeholder={t('messages.message')}
                 rows={3}
                 className="font-mono text-sm"
               />
               <p className="text-xs text-muted-foreground">
-                Değişkenler: {'{0}'}, {'{1}'}, {'{KillerName}'}, {'{VictimName}'}, vb.
+                {t('messages.variablesDesc')}
               </p>
             </div>
 
@@ -140,7 +141,7 @@ const Messages = ({ config, setConfig }) => {
                 {hasNotification && (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="space-y-2">
-                      <Label>Bildirim Tipi</Label>
+                      <Label>{t('messages.notificationType')}</Label>
                       <Select
                         value={message.NotificationType || 'Chat'}
                         onValueChange={(value) => updateMessage(messageKey, 'NotificationType', value)}
@@ -157,7 +158,7 @@ const Messages = ({ config, setConfig }) => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Renk</Label>
+                      <Label>{t('messages.color')}</Label>
                       <Select
                         value={message.Color || 'Blue'}
                         onValueChange={(value) => updateMessage(messageKey, 'Color', value)}
@@ -174,7 +175,7 @@ const Messages = ({ config, setConfig }) => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Ölçek</Label>
+                      <Label>{t('messages.scale')}</Label>
                       <Input
                         type="number"
                         step="0.1"
@@ -184,7 +185,7 @@ const Messages = ({ config, setConfig }) => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Süre (sn)</Label>
+                      <Label>{t('messages.duration')}</Label>
                       <Input
                         type="number"
                         value={message.DisplayTime || 10}
@@ -197,7 +198,7 @@ const Messages = ({ config, setConfig }) => {
                 {hasNotification && (
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Arka Plan Rengi</Label>
+                      <Label>{t('messages.backgroundColor')}</Label>
                       <Select
                         value={message.BackgroundColor || 'Black'}
                         onValueChange={(value) => updateMessage(messageKey, 'BackgroundColor', value)}
@@ -214,7 +215,7 @@ const Messages = ({ config, setConfig }) => {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <Label>Şeffaf Arka Plan</Label>
+                      <Label>{t('messages.transparentBackground')}</Label>
                       <Switch
                         checked={message.BackgroundTransparent || false}
                         onCheckedChange={(checked) => updateMessage(messageKey, 'BackgroundTransparent', checked)}
@@ -253,30 +254,28 @@ const Messages = ({ config, setConfig }) => {
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Mesajlar</h1>
-        <p className="text-sm text-muted-foreground mt-1">Tüm oyun içi mesaj şablonları</p>
+        <h1 className="text-3xl font-bold tracking-tight">{t('messages.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('messages.subtitle')}</p>
       </div>
 
       <div className="p-4 rounded-lg border border-primary/30 bg-primary/5 flex items-start gap-3">
         <Info className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
         <div className="text-sm">
-          <p className="font-medium">Değişkenler Hakkında</p>
+          <p className="font-medium">{t('messages.variablesInfo')}</p>
           <p className="text-muted-foreground mt-1">
-            Mesajlarda değişkenler kullanabilirsiniz: {'{0}'}, {'{1}'} (sıralı), 
-            veya {'{KillerName}'}, {'{VictimName}'}, {'{WeaponName}'}, {'{Distance}'}, 
-            {'{KillerLevel}'}, {'{VictimLevel}'}, {'{KillerDinoName}'} gibi isimli değişkenler.
+            {t('messages.variablesDesc')}
           </p>
         </div>
       </div>
 
       <Tabs defaultValue="system" className="w-full">
         <TabsList className="flex flex-wrap h-auto gap-1">
-          <TabsTrigger value="system">Sistem</TabsTrigger>
-          <TabsTrigger value="pvp">PVP</TabsTrigger>
-          <TabsTrigger value="honor">Honor</TabsTrigger>
-          <TabsTrigger value="quest">Görevler</TabsTrigger>
-          <TabsTrigger value="reward">Ödüller</TabsTrigger>
-          <TabsTrigger value="display">Görüntüleme</TabsTrigger>
+          <TabsTrigger value="system">{t('messages.system')}</TabsTrigger>
+          <TabsTrigger value="pvp">{t('messages.pvp')}</TabsTrigger>
+          <TabsTrigger value="honor">{t('messages.honorMessages')}</TabsTrigger>
+          <TabsTrigger value="quest">{t('messages.questMessages')}</TabsTrigger>
+          <TabsTrigger value="reward">{t('messages.rewardMessages')}</TabsTrigger>
+          <TabsTrigger value="display">{t('messages.display')}</TabsTrigger>
         </TabsList>
 
         {Object.entries(messageGroups).map(([key, group]) => (

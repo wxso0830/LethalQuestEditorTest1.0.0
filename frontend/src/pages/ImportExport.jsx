@@ -3,20 +3,21 @@ import { Upload, Download, FileJson, Check, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const ImportExport = ({ config, setConfig }) => {
+  const { t } = useLanguage();
   const [jsonData, setJsonData] = useState('');
   const [validationStatus, setValidationStatus] = useState(null);
 
-  // JSON doğrulama
   const validateJson = (text) => {
     try {
       const parsed = JSON.parse(text);
       if (typeof parsed === 'object' && parsed !== null) {
-        setValidationStatus({ valid: true, message: 'Geçerli JSON' });
+        setValidationStatus({ valid: true, message: t('importExport.validJson') });
         return parsed;
       }
-      setValidationStatus({ valid: false, message: 'JSON bir obje olmalı' });
+      setValidationStatus({ valid: false, message: t('importExport.invalidJson') });
       return null;
     } catch (e) {
       setValidationStatus({ valid: false, message: e.message });
@@ -36,21 +37,21 @@ const ImportExport = ({ config, setConfig }) => {
 
   const loadCurrentConfig = () => {
     if (Object.keys(config).length === 0) {
-      toast.error('Aktif config yok');
+      toast.error(t('importExport.noActiveConfig'));
       return;
     }
     setJsonData(JSON.stringify(config, null, 2));
-    setValidationStatus({ valid: true, message: 'Geçerli JSON' });
-    toast.success('Config yüklendi');
+    setValidationStatus({ valid: true, message: t('importExport.validJson') });
+    toast.success(t('toast.saved'));
   };
 
   const applyConfig = () => {
     const parsed = validateJson(jsonData);
     if (parsed) {
       setConfig(parsed);
-      toast.success('Config uygulandı - Şimdi diğer sayfalara gidebilirsiniz');
+      toast.success(t('importExport.configApplied'));
     } else {
-      toast.error('Geçersiz JSON');
+      toast.error(t('importExport.invalidJson'));
     }
   };
 
@@ -64,9 +65,9 @@ const ImportExport = ({ config, setConfig }) => {
       a.download = `config_${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success('Config indirildi');
+      toast.success(t('importExport.exportSuccess'));
     } catch (error) {
-      toast.error('Export başarısız');
+      toast.error(t('toast.error'));
     }
   };
 
@@ -79,9 +80,9 @@ const ImportExport = ({ config, setConfig }) => {
         setJsonData(text);
         const parsed = validateJson(text);
         if (parsed) {
-          toast.success('Dosya yüklendi - "Uygula" ile config\'i aktif edin');
+          toast.success(t('importExport.fileLoaded'));
         } else {
-          toast.error('Dosya yüklendi ama JSON geçersiz');
+          toast.error(t('importExport.fileLoadedInvalid'));
         }
       };
       reader.readAsText(file);
@@ -167,23 +168,23 @@ const ImportExport = ({ config, setConfig }) => {
     const text = JSON.stringify(sampleConfig, null, 2);
     setJsonData(text);
     setConfig(sampleConfig);
-    setValidationStatus({ valid: true, message: 'Geçerli JSON' });
-    toast.success('Örnek config yüklendi ve uygulandı');
+    setValidationStatus({ valid: true, message: t('importExport.validJson') });
+    toast.success(t('importExport.sampleLoaded'));
   };
 
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Import / Export</h1>
-        <p className="text-sm text-muted-foreground mt-1">Config dosyalarını yönetin</p>
+        <h1 className="text-3xl font-bold tracking-tight">{t('importExport.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('importExport.subtitle')}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Import Bölümü */}
+        {/* Import Section */}
         <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
-          <h2 className="text-xl font-semibold">Import</h2>
+          <h2 className="text-xl font-semibold">{t('importExport.import')}</h2>
           <p className="text-sm text-muted-foreground">
-            Config dosyasını yükleyin veya yapıştırın
+            {t('importExport.importDesc')}
           </p>
           
           <div className="space-y-3">
@@ -192,7 +193,7 @@ const ImportExport = ({ config, setConfig }) => {
               className="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-border hover:border-primary bg-background hover:bg-accent/20 rounded-lg cursor-pointer transition-colors"
             >
               <Upload className="w-5 h-5" />
-              <span>JSON Dosyası Yükle</span>
+              <span>{t('importExport.uploadJson')}</span>
             </label>
             <input
               id="file-upload"
@@ -210,16 +211,16 @@ const ImportExport = ({ config, setConfig }) => {
               data-testid="apply-config-btn"
             >
               <Check className="w-4 h-4 mr-2" />
-              Uygula
+              {t('importExport.apply')}
             </Button>
           </div>
         </div>
 
-        {/* Export Bölümü */}
+        {/* Export Section */}
         <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
-          <h2 className="text-xl font-semibold">Export</h2>
+          <h2 className="text-xl font-semibold">{t('importExport.export')}</h2>
           <p className="text-sm text-muted-foreground">
-            Config'i JSON olarak indirin
+            {t('importExport.exportDesc')}
           </p>
           
           <div className="space-y-3">
@@ -230,7 +231,7 @@ const ImportExport = ({ config, setConfig }) => {
               data-testid="load-current-btn"
             >
               <FileJson className="w-4 h-4 mr-2" />
-              Mevcut Config'i Göster
+              {t('importExport.showCurrentConfig')}
             </Button>
 
             <Button
@@ -240,16 +241,16 @@ const ImportExport = ({ config, setConfig }) => {
               data-testid="export-config-btn"
             >
               <Download className="w-4 h-4 mr-2" />
-              İndir
+              {t('importExport.download')}
             </Button>
           </div>
         </div>
 
-        {/* Hızlı Başlangıç */}
+        {/* Quick Start Section */}
         <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
-          <h2 className="text-xl font-semibold">Hızlı Başlangıç</h2>
+          <h2 className="text-xl font-semibold">{t('importExport.quickStart')}</h2>
           <p className="text-sm text-muted-foreground">
-            Örnek config ile başlayın
+            {t('importExport.quickStartDesc')}
           </p>
           
           <Button
@@ -259,12 +260,12 @@ const ImportExport = ({ config, setConfig }) => {
             data-testid="load-sample-btn"
           >
             <FileJson className="w-4 h-4 mr-2" />
-            Örnek Config Yükle
+            {t('importExport.loadSampleConfig')}
           </Button>
 
           <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
             <p className="text-xs text-muted-foreground">
-              Mevcut config sayısı: <span className="font-mono text-primary">{Object.keys(config).length}</span> anahtar
+              {t('importExport.currentConfigKeys')}: <span className="font-mono text-primary">{Object.keys(config).length}</span>
             </p>
           </div>
         </div>
@@ -273,7 +274,7 @@ const ImportExport = ({ config, setConfig }) => {
       {/* JSON Editor */}
       <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">JSON Editor</h2>
+          <h2 className="text-xl font-semibold">{t('importExport.jsonEditor')}</h2>
           {validationStatus && (
             <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs ${
               validationStatus.valid 
@@ -293,15 +294,7 @@ const ImportExport = ({ config, setConfig }) => {
         <Textarea
           value={jsonData}
           onChange={handleJsonChange}
-          placeholder={`Config JSON'ınızı buraya yapıştırın veya dosya yükleyin...
-
-Örnek:
-{
-  "AccountKey": "YOUR_KEY",
-  "Commands": { ... },
-  "General": { ... },
-  ...
-}`}
+          placeholder={t('importExport.jsonPlaceholder')}
           className="font-mono text-xs min-h-[400px] resize-y"
           data-testid="json-editor"
         />

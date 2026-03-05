@@ -9,8 +9,10 @@ import { Switch } from '../components/ui/switch';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../components/ui/collapsible';
 import BlueprintSelector from '../components/BlueprintSelector';
 import { extractNameFromBlueprint, DINOS, ITEMS } from '../data/arkData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const Rewards = ({ config, setConfig }) => {
+  const { t } = useLanguage();
   const [renamingTier, setRenamingTier] = useState(null);
   const [newTierName, setNewTierName] = useState('');
   const [expandedTiers, setExpandedTiers] = useState({});
@@ -30,9 +32,8 @@ const Rewards = ({ config, setConfig }) => {
       return newConfig;
     });
     
-    // Yeni tier'ı aç
     setExpandedTiers(prev => ({ ...prev, [`${category}-${tierName}`]: true }));
-    toast.success(`${tierName} eklendi`);
+    toast.success(t('rewards.tierAdded'));
   };
 
   const renameTier = (category, oldName, newName) => {
@@ -50,7 +51,7 @@ const Rewards = ({ config, setConfig }) => {
     });
     
     setRenamingTier(null);
-    toast.success(`Tier "${newName}" olarak yeniden adlandırıldı`);
+    toast.success(t('rewards.tierRenamed'));
   };
 
   const deleteTier = (category, tierName) => {
@@ -59,7 +60,7 @@ const Rewards = ({ config, setConfig }) => {
       delete newConfig[category][tierName];
       return newConfig;
     });
-    toast.success(`${tierName} silindi`);
+    toast.success(t('rewards.tierDeleted'));
   };
 
   const addReward = (category, tier) => {
@@ -92,12 +93,10 @@ const Rewards = ({ config, setConfig }) => {
     setExpandedTiers(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  // Blueprint kartı render fonksiyonu
   const renderBlueprintCard = (blueprint, category, tierName, index, type) => {
     const displayName = extractNameFromBlueprint(blueprint);
     const isDino = type === 'dino';
     
-    // Dino veya item bul
     const found = isDino 
       ? DINOS.find(d => blueprint.includes(d.blueprintId))
       : ITEMS.find(i => blueprint.includes(i.blueprintId));
@@ -107,7 +106,6 @@ const Rewards = ({ config, setConfig }) => {
         key={index}
         className="group relative flex flex-col p-3 rounded-lg border border-border bg-card hover:border-primary/50 transition-all"
       >
-        {/* İkon */}
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-md bg-accent/30 flex items-center justify-center flex-shrink-0">
             {isDino ? (
@@ -122,7 +120,7 @@ const Rewards = ({ config, setConfig }) => {
               {found?.name || displayName}
             </div>
             <div className="text-xs text-muted-foreground truncate font-mono" title={blueprint}>
-              {blueprint ? blueprint.substring(0, 40) + '...' : 'Boş'}
+              {blueprint ? blueprint.substring(0, 40) + '...' : t('common.empty')}
             </div>
             {found?.category && (
               <span className="inline-block mt-1 text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary capitalize">
@@ -142,14 +140,13 @@ const Rewards = ({ config, setConfig }) => {
           </Button>
         </div>
 
-        {/* Edit input - hover'da görünür */}
         <div className="mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <BlueprintSelector
             value={blueprint}
             onChange={(value) => updateReward(category, tierName, index, value)}
             type={type}
             showPreview={false}
-            placeholder="Blueprint düzenle..."
+            placeholder={t('common.edit')}
           />
         </div>
       </div>
@@ -170,15 +167,15 @@ const Rewards = ({ config, setConfig }) => {
             data-testid={`add-tier-${category}-btn`}
           >
             <Plus className="w-4 h-4 mr-2" />
-            Tier Ekle
+            {t('rewards.addTier')}
           </Button>
         </div>
 
         {tierNames.length === 0 && (
           <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-lg">
             <Sparkles className="w-12 h-12 mx-auto mb-4 opacity-50" />
-            <p>Henüz tier yok</p>
-            <p className="text-sm">Tier ekleyerek başlayın</p>
+            <p>{t('rewards.noTiers')}</p>
+            <p className="text-sm">{t('rewards.noTiersDesc')}</p>
           </div>
         )}
 
@@ -217,14 +214,14 @@ const Rewards = ({ config, setConfig }) => {
                             autoFocus
                           />
                           <Button size="sm" variant="ghost" onClick={() => renameTier(category, tierName, newTierName)}>
-                            Kaydet
+                            {t('common.save')}
                           </Button>
                         </div>
                       ) : (
                         <>
                           <h3 className="text-lg font-semibold text-primary">{tierName}</h3>
                           <span className="text-xs text-muted-foreground bg-accent/30 px-2 py-0.5 rounded">
-                            {rewards.length} item
+                            {rewards.length} {t('rewards.items')}
                           </span>
                         </>
                       )}
@@ -267,13 +264,13 @@ const Rewards = ({ config, setConfig }) => {
                         data-testid={`add-reward-${category}-${tierName}-btn`}
                       >
                         <Plus className="w-4 h-4 mr-2" />
-                        Blueprint Ekle
+                        {t('rewards.addBlueprint')}
                       </Button>
                     </div>
 
                     {rewards.length === 0 ? (
                       <div className="text-center py-6 text-muted-foreground border border-dashed border-border rounded-lg">
-                        <p className="text-sm">Bu tier'da henüz item yok</p>
+                        <p className="text-sm">{t('rewards.noItems')}</p>
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -302,13 +299,13 @@ const Rewards = ({ config, setConfig }) => {
 
     return (
       <div className="space-y-6">
-        <h2 className="text-xl font-semibold">Generic Rewards</h2>
+        <h2 className="text-xl font-semibold">{t('rewards.genericRewards')}</h2>
 
         <div className="p-6 rounded-xl border border-border bg-card space-y-6">
-          <h3 className="text-lg font-medium">Ayarlar</h3>
+          <h3 className="text-lg font-medium">{t('rewards.genericSettings')}</h3>
           
           <div className="flex items-center justify-between">
-            <Label>Tekrar Ödülleri Engelle</Label>
+            <Label>{t('rewards.preventDuplicateRewards')}</Label>
             <Switch
               checked={genericSettings.PreventDuplicateRewards}
               onCheckedChange={(checked) => {
@@ -322,7 +319,7 @@ const Rewards = ({ config, setConfig }) => {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Min Ödül</Label>
+              <Label>{t('rewards.minReward')}</Label>
               <Input
                 type="number"
                 value={genericSettings.MinRewards}
@@ -335,7 +332,7 @@ const Rewards = ({ config, setConfig }) => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Max Ödül</Label>
+              <Label>{t('rewards.maxReward')}</Label>
               <Input
                 type="number"
                 value={genericSettings.MaxRewards}
@@ -352,7 +349,7 @@ const Rewards = ({ config, setConfig }) => {
 
         <div className="p-6 rounded-xl border border-border bg-card space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-medium">Ödül Itemları</h3>
+            <h3 className="text-lg font-medium">{t('rewards.rewardItems')}</h3>
             <Button
               size="sm"
               onClick={() => {
@@ -366,13 +363,13 @@ const Rewards = ({ config, setConfig }) => {
               }}
             >
               <Plus className="w-4 h-4 mr-2" />
-              Ödül Ekle
+              {t('rewards.addRewardItem')}
             </Button>
           </div>
 
           {(genericSettings.Items || []).length === 0 ? (
             <div className="text-center py-8 text-muted-foreground border border-dashed border-border rounded-lg">
-              <p>Henüz ödül yok</p>
+              <p>{t('rewards.noRewardItems')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -423,33 +420,33 @@ const Rewards = ({ config, setConfig }) => {
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Rewards</h1>
-        <p className="text-sm text-muted-foreground mt-1">Ödül havuzlarını ve tier'ları yönetin</p>
+        <h1 className="text-3xl font-bold tracking-tight">{t('rewards.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('rewards.subtitle')}</p>
       </div>
 
       <Tabs defaultValue="dino" className="w-full">
         <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="dino">Dino Ödülleri</TabsTrigger>
-          <TabsTrigger value="item">Item Ödülleri</TabsTrigger>
-          <TabsTrigger value="stackable">Stackable</TabsTrigger>
-          <TabsTrigger value="command">Command</TabsTrigger>
-          <TabsTrigger value="generic">Generic</TabsTrigger>
+          <TabsTrigger value="dino">{t('rewards.dinoRewards')}</TabsTrigger>
+          <TabsTrigger value="item">{t('rewards.itemRewards')}</TabsTrigger>
+          <TabsTrigger value="stackable">{t('rewards.stackableRewards')}</TabsTrigger>
+          <TabsTrigger value="command">{t('rewards.commandRewards')}</TabsTrigger>
+          <TabsTrigger value="generic">{t('rewards.genericRewards')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="dino" className="mt-6">
-          {renderRewardCategory('RandomDinoRewards', 'Random Dino Rewards', 'dino')}
+          {renderRewardCategory('RandomDinoRewards', t('rewards.dinoRewards'), 'dino')}
         </TabsContent>
 
         <TabsContent value="item" className="mt-6">
-          {renderRewardCategory('RandomItemRewards', 'Random Item Rewards', 'item')}
+          {renderRewardCategory('RandomItemRewards', t('rewards.itemRewards'), 'item')}
         </TabsContent>
 
         <TabsContent value="stackable" className="mt-6">
-          {renderRewardCategory('RandomStackableItemRewards', 'Random Stackable Item Rewards', 'item')}
+          {renderRewardCategory('RandomStackableItemRewards', t('rewards.stackableRewards'), 'item')}
         </TabsContent>
 
         <TabsContent value="command" className="mt-6">
-          {renderRewardCategory('RandomCommandRewards', 'Random Command Rewards', 'command')}
+          {renderRewardCategory('RandomCommandRewards', t('rewards.commandRewards'), 'command')}
         </TabsContent>
 
         <TabsContent value="generic" className="mt-6">

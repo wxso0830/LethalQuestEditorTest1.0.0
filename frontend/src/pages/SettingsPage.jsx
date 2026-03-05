@@ -5,8 +5,11 @@ import { Label } from '../components/ui/label';
 import { Switch } from '../components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Textarea } from '../components/ui/textarea';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const SettingsPage = ({ config, setConfig }) => {
+  const { t } = useLanguage();
+
   const updateConfig = (path, value) => {
     setConfig(prev => {
       const newConfig = { ...prev };
@@ -31,14 +34,14 @@ const SettingsPage = ({ config, setConfig }) => {
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <Database className="w-6 h-6 text-primary" />
           <div>
-            <h2 className="text-xl font-semibold">MySQL Bağlantısı</h2>
-            <p className="text-sm text-muted-foreground">Veritabanı bağlantı ayarları</p>
+            <h2 className="text-xl font-semibold">{t('settingsPage.mysqlConnection')}</h2>
+            <p className="text-sm text-muted-foreground">{t('settingsPage.mysqlDesc')}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <Label htmlFor="mysql-host">Host</Label>
+            <Label htmlFor="mysql-host">{t('settingsPage.host')}</Label>
             <Input
               id="mysql-host"
               value={mysql.MysqlHost || 'localhost'}
@@ -48,7 +51,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="mysql-port">Port</Label>
+            <Label htmlFor="mysql-port">{t('settingsPage.port')}</Label>
             <Input
               id="mysql-port"
               type="number"
@@ -59,7 +62,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="mysql-user">Kullanıcı Adı</Label>
+            <Label htmlFor="mysql-user">{t('settingsPage.username')}</Label>
             <Input
               id="mysql-user"
               value={mysql.MysqlUser || 'root'}
@@ -69,7 +72,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="mysql-pass">Şifre</Label>
+            <Label htmlFor="mysql-pass">{t('settingsPage.password')}</Label>
             <Input
               id="mysql-pass"
               type="password"
@@ -80,7 +83,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="mysql-db">Veritabanı Adı</Label>
+            <Label htmlFor="mysql-db">{t('settingsPage.database')}</Label>
             <Input
               id="mysql-db"
               value={mysql.MysqlDB || 'arksa_quest'}
@@ -101,14 +104,14 @@ const SettingsPage = ({ config, setConfig }) => {
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <Settings className="w-6 h-6 text-primary" />
           <div>
-            <h2 className="text-xl font-semibold">UI Ayarları</h2>
-            <p className="text-sm text-muted-foreground">Oyun içi arayüz konfigürasyonu</p>
+            <h2 className="text-xl font-semibold">{t('settingsPage.uiSettings')}</h2>
+            <p className="text-sm text-muted-foreground">{t('settingsPage.uiDesc')}</p>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="info-title">Bilgi Kutusu Başlığı</Label>
+            <Label htmlFor="info-title">{t('settingsPage.infoBoxTitle')}</Label>
             <Input
               id="info-title"
               value={ui.InformationBoxTitle || 'General Information'}
@@ -118,18 +121,18 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="info-content">Bilgi Kutusu İçeriği</Label>
+            <Label htmlFor="info-content">{t('settingsPage.infoBoxContent')}</Label>
             <Textarea
               id="info-content"
               value={ui.InformationBoxContent || ''}
               onChange={(e) => updateConfig('UI.InformationBoxContent', e.target.value)}
-              placeholder="Bilgi kutusu içeriği..."
+              placeholder={t('settingsPage.infoBoxContent')}
               rows={4}
             />
           </div>
 
           <div className="flex items-center justify-between">
-            <Label htmlFor="include-timed">Zamanlı Görevleri Aktif'te Göster</Label>
+            <Label htmlFor="include-timed">{t('settingsPage.includeTimedQuests')}</Label>
             <Switch
               id="include-timed"
               checked={ui.IncludeTimedQuestsInActive || false}
@@ -139,7 +142,7 @@ const SettingsPage = ({ config, setConfig }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="stats-table">Player Stats Table</Label>
+              <Label htmlFor="stats-table">{t('settingsPage.playerStatsTable')}</Label>
               <Input
                 id="stats-table"
                 value={ui.PlayerStatsTable || ''}
@@ -149,7 +152,7 @@ const SettingsPage = ({ config, setConfig }) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="trackers-table">Player Trackers Table</Label>
+              <Label htmlFor="trackers-table">{t('settingsPage.playerTrackersTable')}</Label>
               <Input
                 id="trackers-table"
                 value={ui.PlayerTrackersTable || ''}
@@ -159,7 +162,7 @@ const SettingsPage = ({ config, setConfig }) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="leaderboard-table">Player Leaderboard Table</Label>
+              <Label htmlFor="leaderboard-table">{t('settingsPage.playerLeaderboardTable')}</Label>
               <Input
                 id="leaderboard-table"
                 value={ui.PlayerLeaderboardTable || ''}
@@ -170,7 +173,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="show-player-stats">Gösterilecek Player Stats</Label>
+            <Label htmlFor="show-player-stats">{t('settingsPage.showPlayerStats')}</Label>
             <Input
               id="show-player-stats"
               value={ui.ShowPlayerStats || ''}
@@ -178,11 +181,11 @@ const SettingsPage = ({ config, setConfig }) => {
               placeholder="TotalDeaths,TamedDinos,WildDinoKills,..."
               className="font-mono text-xs"
             />
-            <p className="text-xs text-muted-foreground">Virgülle ayrılmış stat isimleri</p>
+            <p className="text-xs text-muted-foreground">{t('settingsPage.showPlayerStatsDesc')}</p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="player-leaderboard-stats">Player Leaderboard Stats</Label>
+            <Label htmlFor="player-leaderboard-stats">{t('settingsPage.playerLeaderboardStats')}</Label>
             <Input
               id="player-leaderboard-stats"
               value={ui.PlayerLeaderboardStats || ''}
@@ -193,7 +196,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="tribe-leaderboard-stats">Tribe Leaderboard Stats</Label>
+            <Label htmlFor="tribe-leaderboard-stats">{t('settingsPage.tribeLeaderboardStats')}</Label>
             <Input
               id="tribe-leaderboard-stats"
               value={ui.TribeLeaderboardStats || ''}
@@ -227,8 +230,8 @@ const SettingsPage = ({ config, setConfig }) => {
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <Users className="w-6 h-6 text-primary" />
           <div>
-            <h2 className="text-xl font-semibold">İsim Eşleştirme</h2>
-            <p className="text-sm text-muted-foreground">Stat isimlerini özelleştirin</p>
+            <h2 className="text-xl font-semibold">{t('settingsPage.nameMapping')}</h2>
+            <p className="text-sm text-muted-foreground">{t('settingsPage.nameMappingDesc')}</p>
           </div>
         </div>
 
@@ -257,14 +260,14 @@ const SettingsPage = ({ config, setConfig }) => {
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <BarChart3 className="w-6 h-6 text-primary" />
           <div>
-            <h2 className="text-xl font-semibold">Dynamic Stats</h2>
-            <p className="text-sm text-muted-foreground">Dinamik istatistik ayarları</p>
+            <h2 className="text-xl font-semibold">{t('settingsPage.dynamicStats')}</h2>
+            <p className="text-sm text-muted-foreground">{t('settingsPage.dynamicStatsDesc')}</p>
           </div>
         </div>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="dynamic-stats">Dynamic Stats</Label>
+            <Label htmlFor="dynamic-stats">{t('settingsPage.dynamicStatsField')}</Label>
             <Input
               id="dynamic-stats"
               value={config.DynamicStats || ''}
@@ -272,16 +275,15 @@ const SettingsPage = ({ config, setConfig }) => {
               placeholder="MinutesPlayed,TotalDeaths,PlayerKills"
               className="font-mono text-xs"
             />
-            <p className="text-xs text-muted-foreground">Virgülle ayrılmış stat isimleri</p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="tribe-formula">Tribe Score Formula</Label>
+            <Label htmlFor="tribe-formula">{t('settingsPage.tribeScoreFormula')}</Label>
             <Textarea
               id="tribe-formula"
               value={config.TribeScoreFormula || ''}
               onChange={(e) => updateConfig('TribeScoreFormula', e.target.value)}
-              placeholder="Tribe puanı hesaplama formülü..."
+              placeholder={t('settingsPage.tribeScoreFormula')}
               rows={3}
               className="font-mono text-xs"
             />
@@ -299,38 +301,38 @@ const SettingsPage = ({ config, setConfig }) => {
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <Settings className="w-6 h-6 text-primary" />
           <div>
-            <h2 className="text-xl font-semibold">Stat Kısıtlamaları</h2>
-            <p className="text-sm text-muted-foreground">Level ve stat sınırlamaları</p>
+            <h2 className="text-xl font-semibold">{t('settingsPage.statRestrictions')}</h2>
+            <p className="text-sm text-muted-foreground">{t('settingsPage.statRestrictionsDesc')}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <Label htmlFor="kill-min-level">Öldürme Min Level</Label>
+            <Label htmlFor="kill-min-level">{t('settingsPage.killingMinLevel')}</Label>
             <Input
               id="kill-min-level"
               type="number"
               value={restrictions.KillingMinimumLevel || 5}
               onChange={(e) => updateConfig('StatRestrictions.KillingMinimumLevel', parseInt(e.target.value) || 0)}
             />
-            <p className="text-xs text-muted-foreground">Minimum oyuncu seviyesi kill sayılması için</p>
+            <p className="text-xs text-muted-foreground">{t('settingsPage.killingMinLevelDesc')}</p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="tame-min-level">Evcilleştirme Min Level</Label>
+            <Label htmlFor="tame-min-level">{t('settingsPage.tamingMinLevel')}</Label>
             <Input
               id="tame-min-level"
               type="number"
               value={restrictions.TamingMinimumLevel || 5}
               onChange={(e) => updateConfig('StatRestrictions.TamingMinimumLevel', parseInt(e.target.value) || 0)}
             />
-            <p className="text-xs text-muted-foreground">Minimum oyuncu seviyesi tame sayılması için</p>
+            <p className="text-xs text-muted-foreground">{t('settingsPage.tamingMinLevelDesc')}</p>
           </div>
 
           <div className="flex items-center justify-between md:col-span-2">
             <div>
-              <Label htmlFor="wild-babies">Vahşi Yavruları İzin Ver</Label>
-              <p className="text-xs text-muted-foreground">Evcilleştirmede vahşi yavruları say</p>
+              <Label htmlFor="wild-babies">{t('settingsPage.allowWildBabies')}</Label>
+              <p className="text-xs text-muted-foreground">{t('settingsPage.allowWildBabiesDesc')}</p>
             </div>
             <Switch
               id="wild-babies"
@@ -352,14 +354,14 @@ const SettingsPage = ({ config, setConfig }) => {
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <Map className="w-6 h-6 text-primary" />
           <div>
-            <h2 className="text-xl font-semibold">Discord Logging</h2>
-            <p className="text-sm text-muted-foreground">Discord webhook ayarları</p>
+            <h2 className="text-xl font-semibold">{t('settingsPage.discordLogging')}</h2>
+            <p className="text-sm text-muted-foreground">{t('settingsPage.discordDesc')}</p>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <Label htmlFor="discord-enabled">Discord Logging Aktif</Label>
+            <Label htmlFor="discord-enabled">{t('settingsPage.discordEnabled')}</Label>
             <Switch
               id="discord-enabled"
               checked={discord.Enabled || false}
@@ -368,7 +370,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="killfeed-webhook">Kill Feed Webhook</Label>
+            <Label htmlFor="killfeed-webhook">{t('settingsPage.killFeedWebhook')}</Label>
             <Input
               id="killfeed-webhook"
               value={discord.KillFeedWebhook || ''}
@@ -379,7 +381,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="quests-webhook">Quests Webhook</Label>
+            <Label htmlFor="quests-webhook">{t('settingsPage.questsWebhook')}</Label>
             <Input
               id="quests-webhook"
               value={discord.QuestsWebhook || ''}
@@ -390,7 +392,7 @@ const SettingsPage = ({ config, setConfig }) => {
           </div>
 
           <div className="space-y-4">
-            <Label>Webhook Prefix (Harita İsimleri)</Label>
+            <Label>{t('settingsPage.webhookPrefix')}</Label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {['Ragnarok', 'Valguero_WP', 'Aberration_WP', 'TheCenter', 'TheIsland_WP', 'ScorchedEarth_WP', 'Extinction', 'LostColony_WP'].map((map) => (
                 <div key={map} className="flex items-center gap-2">
@@ -413,18 +415,18 @@ const SettingsPage = ({ config, setConfig }) => {
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Ayarlar</h1>
-        <p className="text-sm text-muted-foreground mt-1">Veritabanı, UI ve sistem ayarları</p>
+        <h1 className="text-3xl font-bold tracking-tight">{t('settingsPage.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('settingsPage.subtitle')}</p>
       </div>
 
       <Tabs defaultValue="mysql" className="w-full">
         <TabsList className="flex flex-wrap h-auto gap-1">
-          <TabsTrigger value="mysql">MySQL</TabsTrigger>
-          <TabsTrigger value="ui">UI Ayarları</TabsTrigger>
-          <TabsTrigger value="discord">Discord</TabsTrigger>
-          <TabsTrigger value="names">İsim Mapping</TabsTrigger>
-          <TabsTrigger value="stats">Dynamic Stats</TabsTrigger>
-          <TabsTrigger value="restrictions">Kısıtlamalar</TabsTrigger>
+          <TabsTrigger value="mysql">{t('settingsPage.mysql')}</TabsTrigger>
+          <TabsTrigger value="ui">{t('settingsPage.ui')}</TabsTrigger>
+          <TabsTrigger value="discord">{t('settingsPage.discord')}</TabsTrigger>
+          <TabsTrigger value="names">{t('settingsPage.names')}</TabsTrigger>
+          <TabsTrigger value="stats">{t('settingsPage.stats')}</TabsTrigger>
+          <TabsTrigger value="restrictions">{t('settingsPage.restrictions')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="mysql" className="mt-6">

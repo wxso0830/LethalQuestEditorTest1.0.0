@@ -6,8 +6,11 @@ import { Label } from '../components/ui/label';
 import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import BlueprintSelector from '../components/BlueprintSelector';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const GeneralSettings = ({ config, setConfig }) => {
+  const { t } = useLanguage();
+
   const updateConfig = (path, value) => {
     setConfig(prev => {
       const newConfig = { ...prev };
@@ -48,29 +51,29 @@ const GeneralSettings = ({ config, setConfig }) => {
       <div className="flex items-center gap-3 pb-4 border-b border-border">
         <Shield className="w-6 h-6 text-primary" />
         <div>
-          <h2 className="text-xl font-semibold">Lisans & Root Ayarları</h2>
-          <p className="text-sm text-muted-foreground">Plugin lisans yapılandırması</p>
+          <h2 className="text-xl font-semibold">{t('general.licenseSettings')}</h2>
+          <p className="text-sm text-muted-foreground">{t('general.licenseDesc')}</p>
         </div>
       </div>
       
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="account-key">Account Key</Label>
+          <Label htmlFor="account-key">{t('general.accountKey')}</Label>
           <Input
             id="account-key"
             data-testid="account-key-input"
             value={config.AccountKey || ''}
             onChange={(e) => updateConfig('AccountKey', e.target.value)}
-            placeholder="Hesap anahtarınızı girin"
+            placeholder={t('general.accountKeyPlaceholder')}
             className="font-mono text-xs"
           />
-          <p className="text-xs text-muted-foreground">Plugin aktivasyonu için gerekli</p>
+          <p className="text-xs text-muted-foreground">{t('general.accountKeyDesc')}</p>
         </div>
 
         <div className="flex items-center justify-between p-4 rounded-lg border border-border">
           <div>
-            <Label htmlFor="auto-renew">Otomatik Lisans Yenileme</Label>
-            <p className="text-xs text-muted-foreground">Lisansı otomatik olarak yenile</p>
+            <Label htmlFor="auto-renew">{t('general.autoRenewLicense')}</Label>
+            <p className="text-xs text-muted-foreground">{t('general.autoRenewDesc')}</p>
           </div>
           <Switch
             id="auto-renew"
@@ -81,8 +84,8 @@ const GeneralSettings = ({ config, setConfig }) => {
 
         <div className="flex items-center justify-between p-4 rounded-lg border border-border">
           <div>
-            <Label htmlFor="host-license">Host Lisansı</Label>
-            <p className="text-xs text-muted-foreground">Sunucu bazlı lisans</p>
+            <Label htmlFor="host-license">{t('general.hostLicense')}</Label>
+            <p className="text-xs text-muted-foreground">{t('general.hostLicenseDesc')}</p>
           </div>
           <Switch
             id="host-license"
@@ -99,14 +102,14 @@ const GeneralSettings = ({ config, setConfig }) => {
       <div className="flex items-center gap-3 pb-4 border-b border-border">
         <Terminal className="w-6 h-6 text-primary" />
         <div>
-          <h2 className="text-xl font-semibold">Komutlar</h2>
-          <p className="text-sm text-muted-foreground">Oyun içi komut yapılandırması</p>
+          <h2 className="text-xl font-semibold">{t('general.commandsTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t('general.commandsDesc')}</p>
         </div>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="cmd-stats">İstatistikleri Kontrol Et</Label>
+          <Label htmlFor="cmd-stats">{t('general.cmdCheckStats')}</Label>
           <Input
             id="cmd-stats"
             value={config.Commands?.CheckStats || '/stats'}
@@ -117,7 +120,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="cmd-rewards">Ödül Al</Label>
+          <Label htmlFor="cmd-rewards">{t('general.cmdClaimReward')}</Label>
           <Input
             id="cmd-rewards"
             value={config.Commands?.ClaimReward || '/rewards'}
@@ -128,7 +131,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="cmd-quests">Görevleri Kontrol Et</Label>
+          <Label htmlFor="cmd-quests">{t('general.cmdCheckQuests')}</Label>
           <Input
             id="cmd-quests"
             value={config.Commands?.CheckQuests || '/quests'}
@@ -139,7 +142,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="cmd-quest-details">Görev Detayları</Label>
+          <Label htmlFor="cmd-quest-details">{t('general.cmdQuestDetails')}</Label>
           <Input
             id="cmd-quest-details"
             value={config.Commands?.QuestDetails || '/quest'}
@@ -150,7 +153,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="cmd-completed">Tamamlanan Görevler</Label>
+          <Label htmlFor="cmd-completed">{t('general.cmdCompletedQuests')}</Label>
           <Input
             id="cmd-completed"
             value={config.Commands?.CheckCompletedQuests || '/completed'}
@@ -161,7 +164,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="cmd-discord">Discord Bağla</Label>
+          <Label htmlFor="cmd-discord">{t('general.cmdLinkDiscord')}</Label>
           <Input
             id="cmd-discord"
             value={config.Commands?.LinkDiscord || '/linkstats'}
@@ -179,25 +182,25 @@ const GeneralSettings = ({ config, setConfig }) => {
       <div className="flex items-center gap-3 pb-4 border-b border-border">
         <Settings className="w-6 h-6 text-primary" />
         <div>
-          <h2 className="text-xl font-semibold">Genel Ayarlar</h2>
-          <p className="text-sm text-muted-foreground">Temel plugin ayarları</p>
+          <h2 className="text-xl font-semibold">{t('general.generalTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t('general.generalDesc')}</p>
         </div>
       </div>
 
       {/* Toggle Ayarlar */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[
-          { key: 'AutoClaimRewards', label: 'Otomatik Ödül Al', desc: 'Ödülleri otomatik olarak ver' },
-          { key: 'DailyWeeklyAutoWipe', label: 'Günlük/Haftalık Auto Wipe', desc: 'Görevleri otomatik sıfırla' },
-          { key: 'PVPKillNotification', label: 'PVP Kill Bildirimi', desc: 'Öldürmeleri bildir' },
-          { key: 'SimpleSpawnerResources', label: 'Basit Spawner Kaynakları', desc: 'Basitleştirilmiş kaynak spawner' },
-          { key: 'EnableHeadshotDetection', label: 'Headshot Algılama', desc: 'Kafa vuruşlarını algıla' },
-          { key: 'ForceKillRangeForAll', label: 'Tüm Kill Range Zorla', desc: 'Tüm dinolar için kill range' },
+          { key: 'AutoClaimRewards', label: t('general.autoClaimRewards'), desc: t('general.autoClaimDesc') },
+          { key: 'DailyWeeklyAutoWipe', label: t('general.dailyWeeklyAutoWipe'), desc: t('general.autoWipeDesc') },
+          { key: 'PVPKillNotification', label: t('general.pvpKillNotification'), desc: t('general.pvpKillDesc') },
+          { key: 'SimpleSpawnerResources', label: t('general.simpleSpawnerResources'), desc: '' },
+          { key: 'EnableHeadshotDetection', label: t('general.enableHeadshotDetection'), desc: t('general.headshotDesc') },
+          { key: 'ForceKillRangeForAll', label: t('general.forceKillRangeForAll'), desc: t('general.forceKillDesc') },
         ].map(({ key, label, desc }) => (
           <div key={key} className="flex items-center justify-between p-4 rounded-lg border border-border">
             <div>
               <Label>{label}</Label>
-              <p className="text-xs text-muted-foreground">{desc}</p>
+              {desc && <p className="text-xs text-muted-foreground">{desc}</p>}
             </div>
             <Switch
               checked={config.General?.[key] || false}
@@ -210,7 +213,7 @@ const GeneralSettings = ({ config, setConfig }) => {
       {/* Sayısal Ayarlar */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
         <div className="space-y-2">
-          <Label>Cryo Pod Süresi (sn)</Label>
+          <Label>{t('general.cryoPodExpiration')}</Label>
           <Input
             type="number"
             value={config.General?.CryoPodExpirationTime || 0}
@@ -219,7 +222,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label>OSD Event Range</Label>
+          <Label>{t('general.osdEventRange')}</Label>
           <Input
             type="number"
             value={config.General?.OSDEventCompletionRange || 60}
@@ -228,7 +231,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label>Element Vein Range</Label>
+          <Label>{t('general.elementVeinRange')}</Label>
           <Input
             type="number"
             value={config.General?.ElementVeinEventCompletionRange || 60}
@@ -237,7 +240,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label>Taming Event Range</Label>
+          <Label>{t('general.tamingEventRange')}</Label>
           <Input
             type="number"
             value={config.General?.TamingEventRange || 60}
@@ -246,7 +249,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label>Event Tracking Range</Label>
+          <Label>{t('general.eventTrackingRange')}</Label>
           <Input
             type="number"
             value={config.General?.EventTrackingRange || 33}
@@ -255,7 +258,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label>Dino Kill Range</Label>
+          <Label>{t('general.dinoKillRange')}</Label>
           <Input
             type="number"
             value={config.General?.DinoKillRange || 15}
@@ -267,7 +270,7 @@ const GeneralSettings = ({ config, setConfig }) => {
       {/* Primary Map & Cryo BP */}
       <div className="space-y-4 pt-4">
         <div className="space-y-2">
-          <Label>Primary Map Name</Label>
+          <Label>{t('general.primaryMapName')}</Label>
           <Input
             value={config.General?.PrimaryMapName || ''}
             onChange={(e) => updateConfig('General.PrimaryMapName', e.target.value)}
@@ -276,7 +279,7 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label>Cryo Blueprint</Label>
+          <Label>{t('general.cryoBlueprint')}</Label>
           <Input
             value={config.General?.CryoBP || ''}
             onChange={(e) => updateConfig('General.CryoBP', e.target.value)}
@@ -290,8 +293,8 @@ const GeneralSettings = ({ config, setConfig }) => {
       <div className="space-y-4 pt-4 border-t border-border">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold">Forced Kill Range Dinolar</h3>
-            <p className="text-sm text-muted-foreground">Bu dinolar için kill range zorla</p>
+            <h3 className="text-lg font-semibold">{t('general.forcedKillRangeDinos')}</h3>
+            <p className="text-sm text-muted-foreground">{t('general.forcedKillRangeDesc')}</p>
           </div>
         </div>
 
@@ -300,7 +303,7 @@ const GeneralSettings = ({ config, setConfig }) => {
           onChange={addForcedKillRangeDino}
           type="dino"
           showPreview={false}
-          placeholder="Dino seç veya manuel gir..."
+          placeholder={t('wiki.dinoSelect')}
         />
 
         {(config.General?.ForcedKillRangeDinos || []).length > 0 && (
@@ -329,16 +332,16 @@ const GeneralSettings = ({ config, setConfig }) => {
       <div className="flex items-center gap-3 pb-4 border-b border-border">
         <Zap className="w-6 h-6 text-primary" />
         <div>
-          <h2 className="text-xl font-semibold">Honor Sistemi</h2>
-          <p className="text-sm text-muted-foreground">PVP honor ayarları</p>
+          <h2 className="text-xl font-semibold">{t('general.honorSystem')}</h2>
+          <p className="text-sm text-muted-foreground">{t('general.honorDesc')}</p>
         </div>
       </div>
       
       <div className="space-y-4">
         <div className="flex items-center justify-between p-4 rounded-lg border border-border">
           <div>
-            <Label>Honor Sistemi Aktif</Label>
-            <p className="text-xs text-muted-foreground">Honor sistemini etkinleştir</p>
+            <Label>{t('general.honorEnabled')}</Label>
+            <p className="text-xs text-muted-foreground">{t('general.honorEnabledDesc')}</p>
           </div>
           <Switch
             checked={config.HonorSystem?.Enabled || false}
@@ -347,14 +350,14 @@ const GeneralSettings = ({ config, setConfig }) => {
         </div>
 
         <div className="space-y-2">
-          <Label>Honorless Süresi (saniye)</Label>
+          <Label>{t('general.honorlessTime')}</Label>
           <Input
             type="number"
             value={config.HonorSystem?.HonorlessTime || 1800}
             onChange={(e) => updateConfig('HonorSystem.HonorlessTime', parseInt(e.target.value) || 1800)}
           />
           <p className="text-xs text-muted-foreground">
-            Yeni ölen oyuncunun honor'sız kalacağı süre (varsayılan: 1800 = 30 dakika)
+            {t('general.honorlessTimeDesc')}
           </p>
         </div>
       </div>
@@ -364,16 +367,16 @@ const GeneralSettings = ({ config, setConfig }) => {
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Genel Ayarlar</h1>
-        <p className="text-sm text-muted-foreground mt-1">Lisans, komutlar ve temel ayarlar</p>
+        <h1 className="text-3xl font-bold tracking-tight">{t('general.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('general.subtitle')}</p>
       </div>
 
       <Tabs defaultValue="license" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="license">Lisans</TabsTrigger>
-          <TabsTrigger value="commands">Komutlar</TabsTrigger>
-          <TabsTrigger value="general">Genel</TabsTrigger>
-          <TabsTrigger value="honor">Honor</TabsTrigger>
+          <TabsTrigger value="license">{t('general.license')}</TabsTrigger>
+          <TabsTrigger value="commands">{t('general.commands')}</TabsTrigger>
+          <TabsTrigger value="general">{t('general.generalSettings')}</TabsTrigger>
+          <TabsTrigger value="honor">{t('general.honor')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="license" className="mt-6">
