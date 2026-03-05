@@ -73,6 +73,9 @@ const translations = {
     autoSave: 'Otomatik Kaydet',
     autoSaveEnabled: 'Otomatik kaydetme etkin',
     autoSaveDisabled: 'Otomatik kaydetme devre dışı',
+    betaTitle: 'Beta Sürümü',
+    betaDesc: 'Bu uygulama şu anda test aşamasındadır. Bazı özellikler beklendiği gibi çalışmayabilir. Lütfen hata veya önerilerinizi Discord üzerinden bildirin.',
+    discordSupport: 'Discord Destek',
   },
 
   // Quests

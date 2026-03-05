@@ -1,6 +1,7 @@
 import React from 'react';
-import { FileJson, Target, Gift, Activity } from 'lucide-react';
+import { FileJson, Target, Gift, Activity, MessageCircle, AlertTriangle } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { Button } from '../components/ui/button';
 
 const Dashboard = ({ config }) => {
   const { t } = useLanguage();
@@ -98,11 +99,40 @@ const Dashboard = ({ config }) => {
         </div>
       </div>
 
+      {/* Test Aşaması Uyarısı */}
+      <div className="rounded-xl border border-yellow-500/50 bg-yellow-500/10 p-6">
+        <div className="flex items-start gap-4">
+          <AlertTriangle className="w-6 h-6 text-yellow-500 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <h3 className="text-lg font-semibold mb-2 text-yellow-500">{t('dashboard.betaTitle')}</h3>
+            <p className="text-sm text-muted-foreground">
+              {t('dashboard.betaDesc')}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Destek & Discord */}
       <div className="rounded-xl border border-primary/30 bg-primary/5 p-6">
-        <h3 className="text-lg font-semibold mb-2 text-primary">Legendary Gaming - Lethal Quests</h3>
-        <p className="text-sm text-muted-foreground">
-          Ark Survival Evolved/Ascended quest plugin editor. Create quests, manage rewards, and configure tracking systems with ease.
-        </p>
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-semibold mb-2 text-primary">Legendary Gaming - Lethal Quests</h3>
+            <p className="text-sm text-muted-foreground">
+              Ark Survival Evolved/Ascended quest plugin editor. Create quests, manage rewards, and configure tracking systems with ease.
+            </p>
+          </div>
+          <a
+            href="https://discord.gg/YOUR_INVITE_LINK"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="discord-support-btn"
+          >
+            <Button className="bg-[#5865F2] hover:bg-[#4752C4] text-white gap-2">
+              <MessageCircle className="w-5 h-5" />
+              {t('dashboard.discordSupport')}
+            </Button>
+          </a>
+        </div>
       </div>
     </div>
   );

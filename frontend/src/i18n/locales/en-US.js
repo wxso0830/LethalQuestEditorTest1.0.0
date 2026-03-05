@@ -73,6 +73,9 @@ const translations = {
     autoSave: 'Auto Save',
     autoSaveEnabled: 'Auto-save is enabled',
     autoSaveDisabled: 'Auto-save is disabled',
+    betaTitle: 'Beta Version',
+    betaDesc: 'This application is currently in testing phase. Some features may not work as expected. Please report any bugs or suggestions via Discord.',
+    discordSupport: 'Discord Support',
   },
 
   // Quests
