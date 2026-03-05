@@ -1,113 +1,129 @@
-import React, { useState, useEffect } from 'react';
-import { Check, ChevronsUpDown } from 'lucide-react';
-import { cn } from '../lib/utils';
+import React, { useState } from 'react';
+import { Search, X, Package, Bug } from 'lucide-react';
 import { Button } from './ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Input } from './ui/input';
-import axios from 'axios';
+import WikiBrowser from './WikiBrowser';
+import { extractNameFromBlueprint, getImageForBlueprint, DINOS, ITEMS } from '../data/arkData';
 
-const BlueprintSelector = ({ value, onChange, type = 'dino', placeholder = 'Select blueprint...' }) => {
-  const [open, setOpen] = useState(false);
-  const [blueprints, setBlueprints] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [manualInput, setManualInput] = useState(value || '');
+const BlueprintSelector = ({ 
+  value, 
+  onChange, 
+  type = 'all', // 'dino', 'item', 'all'
+  placeholder = 'Blueprint path girin veya wiki\'den seçin...',
+  showPreview = true
+}) => {
+  const [showWiki, setShowWiki] = useState(false);
 
-  useEffect(() => {
-    fetchBlueprints();
-  }, [type]);
-
-  useEffect(() => {
-    setManualInput(value || '');
-  }, [value]);
-
-  const fetchBlueprints = async () => {
-    try {
-      setLoading(true);
-      let endpoint = '/api/wiki/creatures';
-      if (type === 'item') endpoint = '/api/wiki/items';
-      if (type === 'structure') endpoint = '/api/wiki/structures';
-
-      const response = await axios.get(`${process.env.REACT_APP_BACKEND_URL}${endpoint}`);
-      const data = response.data[type === 'dino' ? 'creatures' : type === 'item' ? 'items' : 'structures'] || [];
-      setBlueprints(data);
-    } catch (error) {
-      console.error('Error fetching blueprints:', error);
-    } finally {
-      setLoading(false);
+  // Blueprint'ten bilgi çıkar
+  const getDisplayInfo = (blueprint) => {
+    if (!blueprint) return null;
+    
+    // Random tier referansı mı kontrol et
+    if (blueprint.includes(':')) {
+      const [pool, tier] = blueprint.split(':');
+      return {
+        name: `${pool} - ${tier}`,
+        isReference: true,
+        icon: 'random'
+      };
     }
+
+    // Dino mu item mı kontrol et
+    const dino = DINOS.find(d => blueprint.includes(d.blueprintId));
+    if (dino) {
+      return {
+        name: dino.name,
+        category: dino.category,
+        isDino: true,
+        image: dino.image
+      };
+    }
+
+    const item = ITEMS.find(i => blueprint.includes(i.blueprintId));
+    if (item) {
+      return {
+        name: item.name,
+        category: item.category,
+        isDino: false,
+        image: item.image
+      };
+    }
+
+    // Bilinmeyen blueprint
+    return {
+      name: extractNameFromBlueprint(blueprint),
+      unknown: true
+    };
   };
 
-  const handleManualChange = (e) => {
-    const newValue = e.target.value;
-    setManualInput(newValue);
-    onChange(newValue);
-  };
-
-  const selectedBlueprint = blueprints.find((bp) => bp.blueprint_path === value);
+  const displayInfo = value ? getDisplayInfo(value) : null;
 
   return (
-    <div className="flex gap-2">
-      {/* Manual Input */}
-      <Input
-        value={manualInput}
-        onChange={handleManualChange}
-        placeholder="Paste blueprint path or entity ID..."
-        className="flex-1 font-mono text-xs"
-        data-testid="blueprint-manual-input"
-      />
+    <div className="flex-1 space-y-2">
+      <div className="flex gap-2">
+        <div className="flex-1 relative">
+          <Input
+            value={value || ''}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className="font-mono text-xs pr-8"
+            data-testid="blueprint-input"
+          />
+          {value && (
+            <button
+              onClick={() => onChange('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setShowWiki(true)}
+          className="gap-2 whitespace-nowrap"
+          data-testid="open-wiki-btn"
+        >
+          <Search className="w-4 h-4" />
+          Wiki
+        </Button>
+      </div>
 
-      {/* Selector Dropdown */}
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-[200px] justify-between"
-            data-testid="blueprint-selector"
-          >
-            <span className="truncate">Browse...</span>
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-[600px] p-0">
-          <Command>
-            <CommandInput placeholder={`Search ${type}s...`} />
-            <CommandList>
-              <CommandEmpty>
-                {loading ? 'Loading...' : 'No results found.'}
-              </CommandEmpty>
-              <CommandGroup>
-                {blueprints.map((bp) => (
-                  <CommandItem
-                    key={bp.blueprint_path}
-                    value={bp.name}
-                    onSelect={() => {
-                      onChange(bp.blueprint_path);
-                      setManualInput(bp.blueprint_path);
-                      setOpen(false);
-                    }}
-                  >
-                    <Check
-                      className={cn(
-                        'mr-2 h-4 w-4',
-                        value === bp.blueprint_path ? 'opacity-100' : 'opacity-0'
-                      )}
-                    />
-                    <div className="flex flex-col">
-                      <span className="font-medium">{bp.name}</span>
-                      <span className="text-xs text-muted-foreground font-mono truncate">
-                        {bp.blueprint_path}
-                      </span>
-                    </div>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
+      {/* Preview */}
+      {showPreview && displayInfo && (
+        <div className="flex items-center gap-2 p-2 rounded-md bg-accent/20 border border-border">
+          <div className="w-8 h-8 rounded bg-accent/30 flex items-center justify-center flex-shrink-0">
+            {displayInfo.isReference ? (
+              <span className="text-xs font-bold text-primary">R</span>
+            ) : displayInfo.isDino ? (
+              <Bug className="w-4 h-4 text-primary" />
+            ) : (
+              <Package className="w-4 h-4 text-primary" />
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium truncate">{displayInfo.name}</div>
+            {displayInfo.category && (
+              <div className="text-xs text-muted-foreground capitalize">{displayInfo.category}</div>
+            )}
+            {displayInfo.isReference && (
+              <div className="text-xs text-muted-foreground">Random pool referansı</div>
+            )}
+            {displayInfo.unknown && (
+              <div className="text-xs text-muted-foreground">Manuel giriş</div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <WikiBrowser
+        open={showWiki}
+        onOpenChange={setShowWiki}
+        onSelect={onChange}
+        type={type}
+        title={type === 'dino' ? 'Dino Seç' : type === 'item' ? 'Item Seç' : 'Wiki Browser'}
+      />
     </div>
   );
 };

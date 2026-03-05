@@ -142,14 +142,14 @@ const App = () => {
   };
 
   const navigation = [
-    { name: 'Dashboard', path: '/', icon: Home },
-    { name: 'General', path: '/general', icon: Settings },
-    { name: 'Rewards', path: '/rewards', icon: Gift },
-    { name: 'Quests', path: '/quests', icon: Target },
-    { name: 'Tracking', path: '/tracking', icon: Activity },
-    { name: 'Messages', path: '/messages', icon: MessageSquare },
-    { name: 'Settings', path: '/settings', icon: Database },
-    { name: 'Import/Export', path: '/import-export', icon: Upload },
+    { name: 'Dashboard', path: '/', icon: Home, requiresConfig: true },
+    { name: 'General', path: '/general', icon: Settings, requiresConfig: true },
+    { name: 'Rewards', path: '/rewards', icon: Gift, requiresConfig: true },
+    { name: 'Quests', path: '/quests', icon: Target, requiresConfig: true },
+    { name: 'Tracking', path: '/tracking', icon: Activity, requiresConfig: true },
+    { name: 'Messages', path: '/messages', icon: MessageSquare, requiresConfig: true },
+    { name: 'Settings', path: '/settings', icon: Database, requiresConfig: true },
+    { name: 'Import/Export', path: '/import-export', icon: Upload, requiresConfig: false },
   ];
 
   return (

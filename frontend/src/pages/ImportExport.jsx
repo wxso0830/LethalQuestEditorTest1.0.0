@@ -1,48 +1,72 @@
 import React, { useState } from 'react';
-import { Upload, Download, FileJson, RefreshCw } from 'lucide-react';
+import { Upload, Download, FileJson, Check, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import axios from 'axios';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 
-const ImportExport = () => {
+const ImportExport = ({ config, setConfig }) => {
   const [jsonData, setJsonData] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [validationStatus, setValidationStatus] = useState(null);
 
-  const fetchConfig = async () => {
+  // JSON doğrulama
+  const validateJson = (text) => {
     try {
-      setLoading(true);
-      const response = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/config`);
-      setJsonData(JSON.stringify(response.data.data || {}, null, 2));
-      toast.success('Config loaded');
-    } catch (error) {
-      toast.error('Failed to load config');
-    } finally {
-      setLoading(false);
+      const parsed = JSON.parse(text);
+      if (typeof parsed === 'object' && parsed !== null) {
+        setValidationStatus({ valid: true, message: 'Geçerli JSON' });
+        return parsed;
+      }
+      setValidationStatus({ valid: false, message: 'JSON bir obje olmalı' });
+      return null;
+    } catch (e) {
+      setValidationStatus({ valid: false, message: e.message });
+      return null;
     }
   };
 
-  const importConfig = async () => {
-    try {
-      const parsed = JSON.parse(jsonData);
-      await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/config`, parsed);
-      toast.success('Config imported successfully');
-    } catch (error) {
-      toast.error('Invalid JSON or import failed');
+  const handleJsonChange = (e) => {
+    const text = e.target.value;
+    setJsonData(text);
+    if (text.trim()) {
+      validateJson(text);
+    } else {
+      setValidationStatus(null);
+    }
+  };
+
+  const loadCurrentConfig = () => {
+    if (Object.keys(config).length === 0) {
+      toast.error('Aktif config yok');
+      return;
+    }
+    setJsonData(JSON.stringify(config, null, 2));
+    setValidationStatus({ valid: true, message: 'Geçerli JSON' });
+    toast.success('Config yüklendi');
+  };
+
+  const applyConfig = () => {
+    const parsed = validateJson(jsonData);
+    if (parsed) {
+      setConfig(parsed);
+      toast.success('Config uygulandı - Şimdi diğer sayfalara gidebilirsiniz');
+    } else {
+      toast.error('Geçersiz JSON');
     }
   };
 
   const exportConfig = () => {
     try {
-      const blob = new Blob([jsonData], { type: 'application/json' });
+      const dataToExport = jsonData || JSON.stringify(config, null, 2);
+      const blob = new Blob([dataToExport], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `config_${Date.now()}.json`;
       a.click();
-      toast.success('Config exported');
+      URL.revokeObjectURL(url);
+      toast.success('Config indirildi');
     } catch (error) {
-      toast.error('Export failed');
+      toast.error('Export başarısız');
     }
   };
 
@@ -51,73 +75,124 @@ const ImportExport = () => {
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        setJsonData(e.target.result);
-        toast.success('File loaded');
+        const text = e.target.result;
+        setJsonData(text);
+        const parsed = validateJson(text);
+        if (parsed) {
+          toast.success('Dosya yüklendi - "Uygula" ile config\'i aktif edin');
+        } else {
+          toast.error('Dosya yüklendi ama JSON geçersiz');
+        }
       };
       reader.readAsText(file);
     }
+    event.target.value = '';
   };
 
-  const syncWikiData = async () => {
-    try {
-      setLoading(true);
-      const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/wiki/sync`);
-      toast.success(`Synced: ${response.data.counts.creatures} creatures, ${response.data.counts.items} items`);
-    } catch (error) {
-      toast.error('Wiki sync failed');
-    } finally {
-      setLoading(false);
-    }
+  const loadSampleConfig = () => {
+    const sampleConfig = {
+      "AccountKey": "",
+      "AutoRenewLicense": true,
+      "HostLicense": false,
+      "Commands": {
+        "CheckStats": "/stats",
+        "ClaimReward": "/rewards",
+        "CheckQuests": "/quests",
+        "QuestDetails": "/quest",
+        "CheckCompletedQuests": "/completed",
+        "LinkDiscord": "/linkstats"
+      },
+      "General": {
+        "AutoClaimRewards": true,
+        "DailyWeeklyAutoWipe": true,
+        "PVPKillNotification": true,
+        "EnableHeadshotDetection": true,
+        "DinoKillRange": 15,
+        "EventTrackingRange": 33,
+        "TamingEventRange": 60
+      },
+      "HonorSystem": {
+        "Enabled": true,
+        "HonorlessTime": 1800
+      },
+      "RandomDinoRewards": {},
+      "RandomItemRewards": {},
+      "RandomStackableItemRewards": {},
+      "RandomCommandRewards": {},
+      "GenericRewards": {
+        "PreventDuplicateRewards": true,
+        "MinRewards": 1,
+        "MaxRewards": 4,
+        "Items": []
+      },
+      "StatRestrictions": {
+        "KillingMinimumLevel": 5,
+        "TamingMinimumLevel": 5,
+        "TamingAllowWildBabies": false
+      },
+      "CustomTracking": {
+        "DinoKills": {},
+        "DinoTaming": {},
+        "ResourceGathering": {},
+        "Crafted": {}
+      },
+      "BossDinos": [],
+      "TamedDinosIgnoreList": [],
+      "HarvestDinosIgnoreList": [],
+      "Quests": [],
+      "DailyQuests": [],
+      "WeeklyQuests": [],
+      "NameMapping": {},
+      "DynamicStats": "",
+      "UI": {
+        "InformationBoxTitle": "Bilgi",
+        "InformationBoxContent": "",
+        "IncludeTimedQuestsInActive": true
+      },
+      "Messages": {},
+      "DiscordLogging": {
+        "Enabled": false,
+        "KillFeedWebhook": "",
+        "QuestsWebhook": ""
+      },
+      "Mysql": {
+        "MysqlHost": "localhost",
+        "MysqlUser": "root",
+        "MysqlPass": "",
+        "MysqlDB": "arksa_quest",
+        "MysqlPort": 3306
+      }
+    };
+
+    const text = JSON.stringify(sampleConfig, null, 2);
+    setJsonData(text);
+    setConfig(sampleConfig);
+    setValidationStatus({ valid: true, message: 'Geçerli JSON' });
+    toast.success('Örnek config yüklendi ve uygulandı');
   };
 
   return (
     <div className="p-6 md:p-8 space-y-6">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight">Import / Export</h1>
-        <p className="text-sm text-muted-foreground mt-2">Manage configuration files</p>
+        <h1 className="text-3xl font-bold tracking-tight">Import / Export</h1>
+        <p className="text-sm text-muted-foreground mt-1">Config dosyalarını yönetin</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Import Bölümü */}
         <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
-          <h2 className="text-2xl font-semibold">Quick Actions</h2>
+          <h2 className="text-xl font-semibold">Import</h2>
+          <p className="text-sm text-muted-foreground">
+            Config dosyasını yükleyin veya yapıştırın
+          </p>
           
-          <Button
-            onClick={fetchConfig}
-            disabled={loading}
-            className="w-full"
-            data-testid="load-config-btn"
-          >
-            <FileJson className="w-4 h-4 mr-2" />
-            Load Current Config
-          </Button>
-
-          <Button
-            onClick={importConfig}
-            disabled={!jsonData}
-            className="w-full"
-            data-testid="import-config-btn"
-          >
-            <Upload className="w-4 h-4 mr-2" />
-            Import Config
-          </Button>
-
-          <Button
-            onClick={exportConfig}
-            disabled={!jsonData}
-            className="w-full"
-            data-testid="export-config-btn"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Export Config
-          </Button>
-
-          <div>
+          <div className="space-y-3">
             <label
               htmlFor="file-upload"
-              className="flex items-center justify-center gap-2 w-full px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md cursor-pointer transition-colors"
+              className="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-border hover:border-primary bg-background hover:bg-accent/20 rounded-lg cursor-pointer transition-colors"
             >
-              <Upload className="w-4 h-4" />
-              Upload JSON File
+              <Upload className="w-5 h-5" />
+              <span>JSON Dosyası Yükle</span>
             </label>
             <input
               id="file-upload"
@@ -127,35 +202,107 @@ const ImportExport = () => {
               className="hidden"
               data-testid="file-upload-input"
             />
+
+            <Button
+              onClick={applyConfig}
+              disabled={!validationStatus?.valid}
+              className="w-full"
+              data-testid="apply-config-btn"
+            >
+              <Check className="w-4 h-4 mr-2" />
+              Uygula
+            </Button>
           </div>
         </div>
 
+        {/* Export Bölümü */}
         <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
-          <h2 className="text-2xl font-semibold">Wiki Data</h2>
-          
+          <h2 className="text-xl font-semibold">Export</h2>
           <p className="text-sm text-muted-foreground">
-            Sync blueprint data from Ark Wiki to enable autocomplete features.
+            Config'i JSON olarak indirin
           </p>
+          
+          <div className="space-y-3">
+            <Button
+              onClick={loadCurrentConfig}
+              variant="outline"
+              className="w-full"
+              data-testid="load-current-btn"
+            >
+              <FileJson className="w-4 h-4 mr-2" />
+              Mevcut Config'i Göster
+            </Button>
 
+            <Button
+              onClick={exportConfig}
+              disabled={!jsonData && Object.keys(config).length === 0}
+              className="w-full"
+              data-testid="export-config-btn"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              İndir
+            </Button>
+          </div>
+        </div>
+
+        {/* Hızlı Başlangıç */}
+        <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
+          <h2 className="text-xl font-semibold">Hızlı Başlangıç</h2>
+          <p className="text-sm text-muted-foreground">
+            Örnek config ile başlayın
+          </p>
+          
           <Button
-            onClick={syncWikiData}
-            disabled={loading}
+            onClick={loadSampleConfig}
+            variant="outline"
             className="w-full"
-            data-testid="sync-wiki-btn"
+            data-testid="load-sample-btn"
           >
-            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-            Sync Wiki Data
+            <FileJson className="w-4 h-4 mr-2" />
+            Örnek Config Yükle
           </Button>
+
+          <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
+            <p className="text-xs text-muted-foreground">
+              Mevcut config sayısı: <span className="font-mono text-primary">{Object.keys(config).length}</span> anahtar
+            </p>
+          </div>
         </div>
       </div>
 
+      {/* JSON Editor */}
       <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
-        <h2 className="text-2xl font-semibold">JSON Editor</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold">JSON Editor</h2>
+          {validationStatus && (
+            <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs ${
+              validationStatus.valid 
+                ? 'bg-green-500/10 text-green-500' 
+                : 'bg-red-500/10 text-red-500'
+            }`}>
+              {validationStatus.valid ? (
+                <Check className="w-3 h-3" />
+              ) : (
+                <AlertCircle className="w-3 h-3" />
+              )}
+              {validationStatus.message}
+            </div>
+          )}
+        </div>
+        
         <Textarea
           value={jsonData}
-          onChange={(e) => setJsonData(e.target.value)}
-          placeholder="Paste your config JSON here or load from file..."
-          className="font-mono text-xs min-h-[400px]"
+          onChange={handleJsonChange}
+          placeholder={`Config JSON'ınızı buraya yapıştırın veya dosya yükleyin...
+
+Örnek:
+{
+  "AccountKey": "YOUR_KEY",
+  "Commands": { ... },
+  "General": { ... },
+  ...
+}`}
+          className="font-mono text-xs min-h-[400px] resize-y"
           data-testid="json-editor"
         />
       </div>
